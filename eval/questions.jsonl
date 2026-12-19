@@ -1,0 +1,18 @@
+{"question": "Which disclosures make up the Basic Module?", "expected": [["vs-overview", "Structure"], ["vs-basic-module", ""]]}
+{"question": "What does B3 ask for on energy and emissions?", "expected": [["vs-basic-module", "B3"]]}
+{"question": "Can a company with 40 employees leave out the gender pay gap?", "expected": [["vs-basic-module", "B10"]]}
+{"question": "When does a company have to report its employee turnover rate?", "expected": [["vs-basic-module", "B8"]]}
+{"question": "What is the value-chain cap?", "expected": [["csrd-after-omnibus", "value-chain cap"], ["vs-overview", "value chain"]]}
+{"question": "Which companies still have to publish a sustainability report under CSRD?", "expected": [["csrd-after-omnibus", "Who still has to report"]]}
+{"question": "What is the difference between location-based and market-based Scope 2?", "expected": [["ghg-accounting-basics", "Location-based and market-based"]]}
+{"question": "How do I calculate GHG intensity?", "expected": [["ghg-accounting-basics", "GHG intensity"], ["vs-basic-module", "B3"]]}
+{"question": "Which revenues does C8 ask about?", "expected": [["vs-comprehensive-module", "C8"]]}
+{"question": "Does my company need a climate transition plan?", "expected": [["vs-comprehensive-module", "C3"]]}
+{"question": "What are reporting options A and B?", "expected": [["vs-overview", "Structure"], ["vs-basic-module", "B1"]]}
+{"question": "When was the Voluntary Standard adopted as a delegated regulation?", "expected": [["vs-overview", "How it came about"]]}
+{"question": "How do I turn the kWh on my energy bill into the unit the standard asks for?", "expected": [["energy-data-for-sme-reports", "Converting to MWh"]]}
+{"question": "What do I have to report about nature and protected areas near my sites?", "expected": [["vs-basic-module", "B5"]]}
+{"question": "Which human rights topics should a code of conduct cover under C6?", "expected": [["vs-comprehensive-module", "C6"]]}
+{"question": "Does electricity from our own solar panels count as renewable?", "expected": [["energy-data-for-sme-reports", "Renewable or not"], ["energy-data-for-sme-reports", "Common mistakes"], ["ghg-accounting-basics", "Good practice"]]}
+{"question": "What counts as Scope 1 emissions?", "expected": [["ghg-accounting-basics", "The three scopes"]]}
+{"question": "What general information about the company goes into the report?", "expected": [["vs-basic-module", "B1"]]}

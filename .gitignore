@@ -1,0 +1,24 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+
+# built index and downloaded or uploaded documents
+.index/
+data/official/
+data/uploads/
+
+# os / editors
+.DS_Store
+.vscode/
+.idea/

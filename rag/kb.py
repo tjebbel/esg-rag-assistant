@@ -1,9 +1,11 @@
 """The knowledge base on disk: which folders are indexed, and when to rebuild."""
 from __future__ import annotations
 
+import hashlib
 import shutil
 from pathlib import Path
 
+from .contextualize import apply_cached
 from .documents import chunk_document, fingerprint, load_folder
 from .embeddings import Embedder, get_embedder
 from .index import HybridIndex, IndexMismatch
@@ -14,13 +16,14 @@ OFFICIAL = ROOT / "data" / "official"  # official texts, downloaded by scripts/d
 UPLOADS = ROOT / "data" / "uploads"  # files added in the app
 FOLDERS = (CORPUS, OFFICIAL, UPLOADS)
 INDEX_DIR = ROOT / ".index"
+CONTEXTS = ROOT / "data" / "contexts.json"  # written by `rag contextualize`; small, safe to commit
 
 
 def load_or_build(embedder: Embedder | None = None, force: bool = False, index_dir: Path | None = None) -> HybridIndex:
     """Load the saved index, or rebuild it when documents or the embedder changed."""
     embedder = embedder or get_embedder()
     index_dir = index_dir or INDEX_DIR
-    current = fingerprint(*FOLDERS)
+    current = fingerprint(*FOLDERS) + (f":{hashlib.sha256(CONTEXTS.read_bytes()).hexdigest()[:12]}" if CONTEXTS.exists() else "")
     if not force and (index_dir / "meta.json").exists():
         try:
             index = HybridIndex.load(index_dir, embedder)
@@ -30,6 +33,7 @@ def load_or_build(embedder: Embedder | None = None, force: bool = False, index_d
             pass
     documents = load_folder(*FOLDERS)
     chunks = [chunk for doc in documents for chunk in chunk_document(doc)]
+    apply_cached(chunks, CONTEXTS)  # LLM-written chunk contexts, if `rag contextualize` has run
     index = HybridIndex.build(chunks, embedder, current)
     if index_dir.exists():
         shutil.rmtree(index_dir)

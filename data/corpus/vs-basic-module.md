@@ -1,7 +1,7 @@
 ---
 title: Voluntary Standard - Basic Module (B1 to B11)
-sources: https://knowledgehub.efrag.org/eng/interactive/vsme ; https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj
-reviewed: 2026-12-19
+sources: https://knowledgehub.efrag.org/eng/interactive/vsme ; https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj ; https://www.efrag.org/en/vs-digital-template-and-xbrl-taxonomy
+reviewed: 2026-12-24
 ---
 
 # Voluntary Standard - Basic Module (B1 to B11)
@@ -32,7 +32,7 @@ The number and area (hectares or m2) of sites the company owns, leases or manage
 
 ## B6 Water
 
-Total water withdrawal, and how much of it is withdrawn at sites in areas of high water stress. Water consumption (withdrawal minus discharge) only if the company has production processes that consume a significant amount of water.
+Total water withdrawal, and how much water is consumed at sites in areas with water stress. The 2025 Commission recommendation asked for the water withdrawn at those sites; the delegated act asks for consumption, as EFRAG's VS Digital Template 2.0.1 shows. Water consumption (withdrawal minus discharge) only if the company has production processes that consume a significant amount of water.
 
 ## B7 Resource use, circular economy and waste
 

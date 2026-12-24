@@ -80,7 +80,7 @@ class ContextBuilder:
         if reranker and len(ordered) > 1:
             pool = ordered[: max_sources * 3]
             scores = reranker.rerank(question, [self.candidates[k].text for k in pool])
-            ordered = [k for _, k in sorted(zip(scores, pool), key=lambda pair: pair[0], reverse=True)]
+            ordered = [k for _, k in sorted(zip(scores, pool, strict=True), key=lambda pair: pair[0], reverse=True)]
         sources: list[Source] = []
         used = 0
         for key in ordered:

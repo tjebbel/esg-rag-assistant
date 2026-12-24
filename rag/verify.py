@@ -103,7 +103,7 @@ def verify(answer: str, sources: list[Source], llm: LLM | None = None) -> tuple[
     if llm and to_check:
         cited_labels = sorted({c for claim in to_check for c in claim.citations}, key=lambda s: int(s[1:]))
         prompt = JUDGE_PROMPT.format(
-            sources="\n\n".join(f"[{l}] {by_label[l].text}" for l in cited_labels),
+            sources="\n\n".join(f"[{label}] {by_label[label].text}" for label in cited_labels),
             sentences="\n".join(f"{c.n}. {c.text}" for c in to_check),
         )
         try:

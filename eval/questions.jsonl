@@ -16,3 +16,23 @@
 {"question": "Does electricity from our own solar panels count as renewable?", "expected": [["energy-data-for-sme-reports", "Renewable or not"], ["energy-data-for-sme-reports", "Common mistakes"], ["ghg-accounting-basics", "Good practice"]]}
 {"question": "What counts as Scope 1 emissions?", "expected": [["ghg-accounting-basics", "The three scopes"]]}
 {"question": "What general information about the company goes into the report?", "expected": [["vs-basic-module", "B1"]]}
+{"question": "Do we have to disclose how much water we use?", "expected": [["vs-basic-module", "B6"]]}
+{"question": "What waste figures does the Basic Module want?", "expected": [["vs-basic-module", "B7"]]}
+{"question": "Which safety statistics must be reported for staff?", "expected": [["vs-basic-module", "B9"]]}
+{"question": "Do I need to report fines for bribery if there were none?", "expected": [["vs-basic-module", "B11"]]}
+{"question": "What does the standard say about reporting pollution?", "expected": [["vs-basic-module", "B4"]]}
+{"question": "Is there a disclosure on women on the board?", "expected": [["vs-comprehensive-module", "C9"]]}
+{"question": "What should a company disclose about climate-related risks?", "expected": [["vs-comprehensive-module", "C4"]]}
+{"question": "Where do I find my gas and electricity consumption figures?", "expected": [["energy-data-for-sme-reports", "Where the numbers come from"]]}
+{"question": "What mistakes do small companies make when they collect energy data?", "expected": [["energy-data-for-sme-reports", "Common mistakes"]]}
+{"question": "What does CO2e mean?", "expected": [["ghg-accounting-basics", "CO2 equivalent"]]}
+{"question": "Why would a bank ask my company for a report under the voluntary standard?", "expected": [["vs-overview", "Why it matters in a value chain"], ["vs-overview", "Who it is for"], ["csrd-after-omnibus", "What it means for an SME"]]}
+{"question": "What changed when VSME became the VS?", "expected": [["vs-overview", "From VSME to VS"]]}
+{"question": "Welke informatie vraagt B3 over energie en uitstoot?", "expected": [["vs-basic-module", "B3"]], "lang": "nl"}
+{"question": "Moet een bedrijf met 40 werknemers de loonkloof tussen mannen en vrouwen rapporteren?", "expected": [["vs-basic-module", "B10"]], "lang": "nl"}
+{"question": "Wat is het verschil tussen scope 1 en scope 2?", "expected": [["ghg-accounting-basics", "The three scopes"], ["ghg-accounting-basics", "Location-based and market-based"]], "lang": "nl"}
+{"question": "Hoe reken ik kWh om naar MWh?", "expected": [["energy-data-for-sme-reports", "Converting to MWh"]], "lang": "nl"}
+{"question": "Welke bedrijven moeten onder de CSRD nog een duurzaamheidsverslag publiceren?", "expected": [["csrd-after-omnibus", "Who still has to report"]], "lang": "nl"}
+{"question": "Wat is het waardeketenplafond?", "expected": [["csrd-after-omnibus", "value-chain cap"], ["vs-overview", "value chain"]], "lang": "nl"}
+{"question": "Telt stroom van onze eigen zonnepanelen als hernieuwbaar?", "expected": [["energy-data-for-sme-reports", "Renewable or not"], ["energy-data-for-sme-reports", "Common mistakes"]], "lang": "nl"}
+{"question": "Wat moet ik melden over biodiversiteit rond mijn locaties?", "expected": [["vs-basic-module", "B5"]], "lang": "nl"}

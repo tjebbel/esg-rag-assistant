@@ -26,6 +26,7 @@ class Chunk:
     section: str
     text: str
     source: str
+    context: str = ""  # optional LLM-written sentence that situates the chunk in its document
 
     @property
     def heading(self) -> str:
@@ -33,8 +34,19 @@ class Chunk:
 
     @property
     def embed_text(self) -> str:
-        """What gets embedded and keyword-indexed: headings carry a lot of meaning."""
-        return f"{self.heading}\n{self.text}"
+        """What gets embedded and keyword-indexed by default: headings carry a lot of meaning."""
+        return self.index_text()
+
+    def index_text(self, headers: bool = True, context: bool = True) -> str:
+        """Text for the indexes. headers: prepend 'Title > Section' (contextual chunk headers);
+        context: prepend the LLM-written situating sentence, when there is one (contextual retrieval)."""
+        parts = []
+        if context and self.context:
+            parts.append(self.context)
+        if headers:
+            parts.append(self.heading)
+        parts.append(self.text)
+        return "\n".join(parts)
 
 
 # ----------------------------------------------------------------------------- loading

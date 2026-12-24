@@ -50,7 +50,7 @@ class HashingEmbedder:
 
     def _vector(self, text: str) -> np.ndarray:
         words = re.findall(r"[a-z0-9]+", text.lower())
-        features = words + [f"{a}_{b}" for a, b in zip(words, words[1:])]
+        features = words + [f"{a}_{b}" for a, b in zip(words, words[1:], strict=False)]
         vector = np.zeros(self.dims, dtype=np.float32)
         for feature in features:
             h = int.from_bytes(hashlib.blake2b(feature.encode(), digest_size=8).digest(), "little")
@@ -73,5 +73,5 @@ def get_embedder(kind: str | None = None) -> Embedder:
     try:
         return FastEmbedEmbedder(os.environ.get("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"))
     except Exception as exc:  # no network on first run, or fastembed missing
-        warnings.warn(f"fastembed unavailable ({exc}); falling back to the hashing embedder.")
+        warnings.warn(f"fastembed unavailable ({exc}); falling back to the hashing embedder.", stacklevel=2)
         return HashingEmbedder()

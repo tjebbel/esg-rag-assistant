@@ -66,7 +66,8 @@ def test_eval_questions_point_at_real_sections(index):
     headings = {(c.doc_id, c.heading.lower()) for c in index.chunks}
     for item in load_questions():
         assert any(doc == d and section.lower() in h for doc, section in item["expected"] for d, h in headings), item
-    report = evaluate(index, k=5)
+    report = evaluate(index, k=5, modes=("keyword", "dense", "hybrid"))
     assert set(report) == {"keyword", "dense", "hybrid"}
-    assert report["keyword"]["hit@5"] >= 0.8  # a floor that catches broken chunking or scoring
+    english = [q for q in load_questions() if q.get("lang", "en") == "en"]
+    assert evaluate(index, english, k=5)["keyword"]["hit@5"] >= 0.9  # a floor that catches broken chunking or scoring
     json.dumps(report)

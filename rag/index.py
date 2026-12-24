@@ -72,18 +72,30 @@ class IndexMismatch(RuntimeError):
 
 
 class HybridIndex:
-    def __init__(self, chunks: list[Chunk], vectors: np.ndarray, embedder: Embedder, fingerprint: str = ""):
+    def __init__(
+        self,
+        chunks: list[Chunk],
+        vectors: np.ndarray,
+        embedder: Embedder,
+        fingerprint: str = "",
+        headers: bool = True,
+        context: bool = True,
+    ):
         self.chunks = chunks
         self.vectors = vectors
         self.embedder = embedder
         self.fingerprint = fingerprint
-        self.bm25 = BM25([tokenize(c.embed_text) for c in chunks])
+        self.headers, self.context = headers, context
+        self.bm25 = BM25([tokenize(c.index_text(headers, context)) for c in chunks])
         self._by_id = {c.id: c for c in chunks}
 
     @classmethod
-    def build(cls, chunks: list[Chunk], embedder: Embedder, fingerprint: str = "") -> "HybridIndex":
-        vectors = embedder.embed_documents([c.embed_text for c in chunks]) if chunks else np.zeros((0, 1))
-        return cls(chunks, vectors, embedder, fingerprint)
+    def build(
+        cls, chunks: list[Chunk], embedder: Embedder, fingerprint: str = "", headers: bool = True, context: bool = True
+    ) -> HybridIndex:
+        texts = [c.index_text(headers, context) for c in chunks]
+        vectors = embedder.embed_documents(texts) if chunks else np.zeros((0, 1))
+        return cls(chunks, vectors, embedder, fingerprint, headers, context)
 
     # ------------------------------------------------------------------ persistence
 
@@ -93,16 +105,17 @@ class HybridIndex:
         with open(folder / "chunks.jsonl", "w") as fh:
             for chunk in self.chunks:
                 fh.write(json.dumps(asdict(chunk)) + "\n")
-        (folder / "meta.json").write_text(json.dumps({"embedder": self.embedder.name, "fingerprint": self.fingerprint}))
+        meta = {"embedder": self.embedder.name, "fingerprint": self.fingerprint, "headers": self.headers, "context": self.context}
+        (folder / "meta.json").write_text(json.dumps(meta))
 
     @classmethod
-    def load(cls, folder: Path, embedder: Embedder) -> "HybridIndex":
+    def load(cls, folder: Path, embedder: Embedder) -> HybridIndex:
         meta = json.loads((folder / "meta.json").read_text())
         if meta["embedder"] != embedder.name:
             raise IndexMismatch(f"Index was built with {meta['embedder']}, not {embedder.name}.")
         with open(folder / "chunks.jsonl") as fh:
             chunks = [Chunk(**json.loads(line)) for line in fh]
-        return cls(chunks, np.load(folder / "vectors.npy"), embedder, meta.get("fingerprint", ""))
+        return cls(chunks, np.load(folder / "vectors.npy"), embedder, meta.get("fingerprint", ""), meta.get("headers", True), meta.get("context", True))
 
     # ------------------------------------------------------------------ search
 

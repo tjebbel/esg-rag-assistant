@@ -18,7 +18,7 @@
      "datapoints": ["number and area of sites in or near biodiversity-sensitive areas", "optional: total land use, sealed area, nature-oriented area on and off site"],
      "applies": "Always; land-use figures optional."},
     {"code": "B6", "module": "Basic", "area": "Environment", "title": "Water",
-     "datapoints": ["total water withdrawal", "water withdrawal at sites in areas of high water stress", "water consumption (withdrawal minus discharge)"],
+     "datapoints": ["total water withdrawal", "water consumed at sites in areas with water stress", "water consumption (withdrawal minus discharge)"],
      "applies": "Water consumption only with significant water-consuming production processes."},
     {"code": "B7", "module": "Basic", "area": "Environment", "title": "Resource use, circular economy and waste management",
      "datapoints": ["whether and how circular economy principles are applied", "total annual waste, hazardous and non-hazardous", "waste diverted to recycling or reuse", "annual mass flow of relevant materials"],

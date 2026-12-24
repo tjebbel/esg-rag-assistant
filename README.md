@@ -40,8 +40,32 @@ flowchart TD
 * **Hybrid search, because standards are full of codes.** Embeddings understand "nature near my sites"; BM25 nails "B5", "Scope 2" and "NACE". Reciprocal rank fusion combines the two rankings without tuning weights.
 * **Research and writing are separate calls.** The research loop only gathers evidence. The answer is written in a fresh call that sees nothing but the question and the numbered sources, which keeps it from drifting into what the model "knows".
 * **Every sentence is checked.** Citations to sources that do not exist, factual sentences without a citation, and sentences their sources do not support are caught. Without a judge model a lexical check is used: most words and every number must appear in the cited source.
-* **Headings travel with the text.** Chunks keep their heading path ("Basic Module > B10 ..."), which is embedded with the text and shown with every citation.
-* **Measured, not assumed.** [`eval/questions.jsonl`](eval/questions.jsonl) holds 18 questions with the section that should come back; `rag eval` reports hit rate and mean reciprocal rank per search mode.
+* **Headings travel with the text.** Chunks keep their heading path ("Basic Module > B10 ..."), which is indexed with the text and shown with every citation. Measured below: it lifts keyword hit@5 from 0.87 to 0.97.
+* **Measured, not assumed.** Retrieval and answers are evaluated separately, so a bad answer can be traced to search or to writing. Every design choice in the index has an ablation row.
+
+## Results
+
+Retrieval, measured offline on 38 questions with the section that should come back (`rag eval --ablation`):
+
+| Index text | Questions | Mode | hit@5 | MRR |
+|---|---|---|---|---|
+| chunk text only | 30 English | keyword | 0.87 | 0.66 |
+| + Title > Section headers | 30 English | keyword | **0.97** | **0.84** |
+| chunk text only | 8 Dutch | keyword | 0.25 | 0.25 |
+| + Title > Section headers | 8 Dutch | keyword | 0.50 | 0.34 |
+
+Two findings. Headers are worth keeping: the right passage comes first for 73% of the English questions instead of 57%. And keyword search cannot bridge languages: Dutch questions over English notes only find passages that share codes such as "B3" or "CSRD". That gap is what a multilingual embedding model is for (set `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`). Dense and hybrid rows need the embedding model download, so they are computed in CI (see the `retrieval` job's summary) or on your machine with the same command; the table in [`eval/retrieval_results.md`](eval/retrieval_results.md) grows with them.
+
+Answers (`rag eval --answers`, needs an LLM) are scored on 10 answerable questions with key facts that must appear and 4 questions the knowledge base cannot answer, such as the Dutch corporate tax rate, where the right answer is "the sources do not cover this". The report lists fully correct answers, key-fact recall, the share of sentences their citations support, refusals on unanswerable questions, false refusals, latency, tokens and cost.
+
+### Contextual retrieval, opt-in and measured
+
+Anthropic's contextual retrieval prepends an LLM-written sentence that situates each chunk in its document before indexing; in Anthropic's tests it cut failed retrievals by 35%, by 49% together with contextual BM25, and by 67% with a re-ranker. Independent evaluations report smaller gains, so here it is a switch, not a default:
+
+```bash
+rag contextualize          # one LLM call per chunk, cached in data/contexts.json
+rag eval --ablation        # adds the "+ headers + LLM chunk context" rows
+```
 
 ## Run it
 
@@ -61,7 +85,9 @@ From the terminal:
 
 ```bash
 rag ask "What does disclosure B3 ask for?"
-rag eval
+rag eval                   # retrieval per search mode (no LLM)
+rag eval --ablation        # index variants and languages (no LLM); --write saves eval/retrieval_results.md
+rag eval --answers --write # answer-level evaluation (LLM); saves eval/answer_results.md
 ```
 
 Index the official texts as well:
@@ -92,27 +118,36 @@ Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-enco
 | [`ghg-accounting-basics.md`](data/corpus/ghg-accounting-basics.md) | Scopes 1 to 3, location- and market-based Scope 2, GHG intensity |
 | [`energy-data-for-sme-reports.md`](data/corpus/energy-data-for-sme-reports.md) | Collecting energy data for B3: sources, conversions, renewable or not |
 
-These are study notes I wrote in plain language, reviewed on 19 December 2026, each listing its primary sources. They are not the official text: for anything you file, index the official regulation with the download script and check it there.
+These are study notes I wrote in plain language, reviewed in December 2026, each listing its primary sources. While checking them against EFRAG's VS Digital Template 2.0.1, I found that the delegated act changed one B6 datapoint: it asks for the water *consumed* at sites in water-stress areas, where the 2025 recommendation asked for the water *withdrawn* there. The note now says so. They are not the official text: for anything you file, index the official regulation with the download script and check it there.
 
 ## Tests
 
 ```bash
-pytest
+pytest          # 29 tests, offline, no API key
+ruff check .
 ```
 
-The tests run offline and without an API key: a scripted stand-in for the LLM drives the research loop, the revision round and a chat turn in the Streamlit app, and a hashing embedder replaces the downloaded model.
+A scripted stand-in for the LLM drives the research loop, the revision round, the chunk contextualizer, the answer evaluation and a chat turn in the Streamlit app, and a hashing embedder replaces the downloaded model. One test guards a design choice: headers must keep beating plain chunk text in keyword search.
 
 ## Limits
 
 * The judge is itself a model and can be wrong; the interface shows its notes so a person can check.
 * The notes summarise the standard as of December 2026. Rules change: re-run the download script and re-index when the Commission publishes updates.
+* 38 retrieval and 14 answer questions are enough to compare variants, not to estimate accuracy to the percent.
 * The vector index is a NumPy matrix searched in full. That is instant for thousands of passages; for millions, put pgvector or Qdrant behind the same `search` method.
 
 ## Ideas to extend
 
-* Add Dutch-language documents and questions (the embedding model has multilingual variants).
-* Answer-quality evaluation: faithfulness and completeness scored per question with an LLM judge.
+* Use the Claude API's native citations (search-result content blocks), which return the exact cited text with guaranteed valid pointers, next to the provider-neutral judge.
+* Make a multilingual embedding model the default and add Dutch documents.
 * Cache answers to frequent questions and show which sources changed since.
+
+## Sources
+
+* [Anthropic: Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval) and an independent ablation, [Does Document Structure Help Dense Retrieval? (2026)](https://arxiv.org/pdf/2610.10170)
+* [Is Agentic RAG worth it? An experimental comparison of RAG approaches (2026)](https://arxiv.org/abs/2601.07711v1)
+* [MTEB-NL and E5-NL: embedding benchmark and models for Dutch](https://arxiv.org/html/2509.12340v1)
+* [EFRAG VS Digital Template and XBRL Taxonomy](https://www.efrag.org/en/vs-digital-template-and-xbrl-taxonomy)
 
 ## License
 

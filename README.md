@@ -4,6 +4,8 @@
 
 ![tests](https://github.com/tjebbel/esg-rag-assistant/actions/workflows/ci.yml/badge.svg)
 
+**[See recorded answers to the 14 evaluation questions](https://huggingface.co/spaces/Tjebbe/esg-rag-assistant)** (recordings from the evaluation run; the page does not call a model).
+
 The knowledge base covers the EU **Voluntary Standard** for sustainability reporting (VS, formerly VSME, adopted as Delegated Regulation (EU) 2026/1560), **CSRD after the Omnibus I Directive**, and **greenhouse gas accounting** for small and medium-sized companies. Add the official texts or your own PDFs and it searches those too.
 
 > *"My company has 40 employees. Do I have to report the gender pay gap?"*

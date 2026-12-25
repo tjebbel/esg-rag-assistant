@@ -58,6 +58,27 @@ Two findings. Headers are worth keeping: the right passage comes first for 73% o
 
 Answers (`rag eval --answers`, needs an LLM) are scored on 10 answerable questions with key facts that must appear and 4 questions the knowledge base cannot answer, such as the Dutch corporate tax rate, where the right answer is "the sources do not cover this". The report lists fully correct answers, key-fact recall, the share of sentences their citations support, refusals on unanswerable questions, false refusals, latency, tokens and cost.
 
+### Measured answer quality
+
+Run on 25 December 2026 with `claude-sonnet-5-5` ([`eval/answer_results.md`](eval/answer_results.md), every answer in [`eval/answer_results.json`](eval/answer_results.json)):
+
+| Metric | Value |
+|---|---|
+| Fully correct answers (all key facts, no refusal) | 80% (8 of 10) |
+| Key-fact recall | 100% |
+| Sentences supported by their citations | 90% |
+| Says "not in the sources" when it is not | 75% (3 of 4) |
+| Answers revised after the citation check | 86% |
+| Median seconds per question | 16.1 |
+| Tokens per question | 13,006 |
+
+How to read this:
+
+* **All three misses come from how refusals are detected.** The two "refused" answers are complete and contain every key fact; each ends by naming one detail the sources do not cover, and the detector reads that sentence as a refusal. The third said the sources name no bank and no interest rates, then added what the sources do say about bank data requests, which the detector counts as answering. Read by hand, none of the three is a wrong answer. The detector needs to look at the opening of the answer, not at any sentence.
+* **One in ten sentences is not backed by its citation**, even after the revision round. That is the number I would work on first.
+* **The revision round fires on most answers (86%)**, which roughly doubles latency and tokens. Whether it earns that is not measured here: there is no run without it.
+* **Fourteen questions is a smoke test**, not a benchmark. The whole run cost about $0.51 at $2 and $10 per million tokens.
+
 ### Contextual retrieval, opt-in and measured
 
 Anthropic's contextual retrieval prepends an LLM-written sentence that situates each chunk in its document before indexing; in Anthropic's tests it cut failed retrievals by 35%, by 49% together with contextual BM25, and by 67% with a re-ranker. Independent evaluations report smaller gains, so here it is a switch, not a default:

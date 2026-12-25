@@ -79,6 +79,9 @@ def test_fact_matching_and_refusal_detection():
     assert answer_eval.refused("The sources do not cover corporate income tax rates.")
     assert answer_eval.refused("Dat staat niet in de bronnen.")
     assert not answer_eval.refused("B3 asks for total energy use in MWh [S1].")
+    full = "GHG intensity is gross emissions divided by turnover [S2].\n\n- Scope 1 plus Scope 2 [S3].\n\nThe sources do not say whether turnover needs adjusting."
+    assert not answer_eval.refused(full)
+    assert answer_eval.refused("The provided sources do not name any bank or give any rates.\n\nThey do cover what banks ask [S1].")
 
 
 @dataclass

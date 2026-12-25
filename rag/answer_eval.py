@@ -23,7 +23,7 @@ from pathlib import Path
 ANSWERS = Path(__file__).resolve().parents[1] / "eval" / "answers.jsonl"
 
 REFUSAL = re.compile(
-    r"(sources? (do|does) not (cover|contain|say|mention|answer)|not (covered|mentioned|addressed) (in|by) the sources"
+    r"(sources? (do|does) not (cover|contain|say|mention|answer|name|give|include|state)|not (covered|mentioned|addressed) (in|by) the sources"
     r"|no (information|source)s? (on|about|for)|(cannot|can't|could not|couldn't) (find|answer)"
     r"|outside (the )?(scope|knowledge base)|bronnen (behandelen|bevatten|noemen) (dit|dat|dit onderwerp)? ?niet"
     r"|staat niet in de bronnen|kan (dit|dat) niet (beantwoorden|vinden))",
@@ -46,7 +46,12 @@ def fact_present(answer: str, alternatives: list[str]) -> bool:
 
 
 def refused(answer: str) -> bool:
-    return bool(REFUSAL.search(answer))
+    """True if the answer opens by saying the sources do not cover the question.
+
+    Only the first paragraph counts: a full answer that ends with "the sources do not say whether ..."
+    about one detail is an answer, and a refusal followed by related context is still a refusal."""
+    opening = answer.strip().split("\n\n", 1)[0][:400]
+    return bool(REFUSAL.search(opening))
 
 
 @dataclass

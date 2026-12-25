@@ -74,7 +74,7 @@ Run on 25 December 2026 with `claude-sonnet-5-5` ([`eval/answer_results.md`](eva
 
 How to read this:
 
-* **All three misses come from how refusals are detected.** The two "refused" answers are complete and contain every key fact; each ends by naming one detail the sources do not cover, and the detector reads that sentence as a refusal. The third said the sources name no bank and no interest rates, then added what the sources do say about bank data requests, which the detector counts as answering. Read by hand, none of the three is a wrong answer. The detector needs to look at the opening of the answer, not at any sentence.
+* **All three misses come from how refusals are detected.** The two "refused" answers are complete and contain every key fact; each ends by naming one detail the sources do not cover, and the detector reads that sentence as a refusal. The third said the sources name no bank and no interest rates, then added what the sources do say about bank data requests, which the detector counts as answering. Read by hand, none of the three is a wrong answer. The detector now looks only at the opening paragraph; re-scoring the same stored answers with it gives 10 of 10 and 4 of 4. The table shows the run as it was first scored.
 * **One in ten sentences is not backed by its citation**, even after the revision round. That is the number I would work on first.
 * **The revision round fires on most answers (86%)**, which roughly doubles latency and tokens. Whether it earns that is not measured here: there is no run without it.
 * **Fourteen questions is a smoke test**, not a benchmark. The whole run cost about $0.51 at $2 and $10 per million tokens.

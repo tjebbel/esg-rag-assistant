@@ -129,6 +129,14 @@ ruff check .
 
 A scripted stand-in for the LLM drives the research loop, the revision round, the chunk contextualizer, the answer evaluation and a chat turn in the Streamlit app, and a hashing embedder replaces the downloaded model. One test guards a design choice: headers must keep beating plain chunk text in keyword search.
 
+## Trade-offs and what I would change
+
+* **Short written notes instead of the raw legal text.** Summaries of the standard make clean chunks and clear citations, but someone has to keep them current. I would add the official documents next to them and let the evaluation show which source answers better.
+* **My own BM25 and a NumPy index.** No vector database to run and every ranking step is readable and tested. Past a few hundred thousand passages this needs pgvector or Qdrant.
+* **An English embedding model.** It is small and fast, and the ablation shows the price: Dutch questions reach 0.62 hit@5 against 1.00 for English. A multilingual model should become the default.
+* **A second model call to check citations.** It doubles latency and cost per answer and catches unsupported sentences before the reader sees them. For a compliance topic I think that is the right side of the trade.
+* **What I would change first:** grow the 14 answer-level questions, because retrieval scores alone hide whether the final answer is right.
+
 ## Limits
 
 * The judge is itself a model and can be wrong; the interface shows its notes so a person can check.

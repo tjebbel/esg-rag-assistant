@@ -76,7 +76,7 @@ Run on 25 December 2026 with `claude-sonnet-5-5` ([`eval/answer_results.md`](eva
 
 How to read this:
 
-* **All three misses come from how refusals are detected.** The two "refused" answers are complete and contain every key fact; each ends by naming one detail the sources do not cover, and the detector reads that sentence as a refusal. The third said the sources name no bank and no interest rates, then added what the sources do say about bank data requests, which the detector counts as answering. Read by hand, none of the three is a wrong answer. The detector now looks only at the opening paragraph; re-scoring the same stored answers with it gives 10 of 10 and 4 of 4. The table shows the run as it was first scored.
+* **All three misses come from how refusals are detected.** The two "refused" answers are complete and contain every key fact; each ends by naming one detail the sources do not cover, and the detector reads that sentence as a refusal. The third said the sources name no bank and no interest rates, then added what the sources do say about bank data requests, which the detector counts as answering. On a closer read, none of the three is a wrong answer. The detector now looks only at the opening paragraph; re-scoring the same stored answers with it gives 10 of 10 and 4 of 4. The table shows the run as it was first scored.
 * **One in ten sentences is not backed by its citation**, even after the revision round. That is the number I would work on first.
 * **The 90% measures correctness, not faithfulness.** It says the cited passage supports the sentence. It does not say the model used that passage: research separates the two and finds that up to 57% of citations can be attached after the fact to something the model already "knew" ([Wallat et al. 2025](https://doi.org/10.1145/3731120.3744592)). Testing that means removing a cited passage and checking whether the answer changes, which this project does not do.
 * **The revision round fires on most answers (86%)**, which roughly doubles latency and tokens. Whether it earns that is not measured here: there is no run without it.
@@ -142,7 +142,7 @@ Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-enco
 | [`ghg-accounting-basics.md`](data/corpus/ghg-accounting-basics.md) | Scopes 1 to 3, location- and market-based Scope 2, GHG intensity |
 | [`energy-data-for-sme-reports.md`](data/corpus/energy-data-for-sme-reports.md) | Collecting energy data for B3: sources, conversions, renewable or not |
 
-These are study notes I wrote in plain language, reviewed in December 2026, each listing its primary sources. While checking them against EFRAG's VS Digital Template 2.0.1, I found that the delegated act changed one B6 datapoint: it asks for the water *consumed* at sites in water-stress areas, where the 2025 recommendation asked for the water *withdrawn* there. The note now says so. They are not the official text: for anything you file, index the official regulation with the download script and check it there.
+These are study notes in plain language, checked in December 2026, each listing its primary sources. A check against EFRAG's VS Digital Template 2.0.1 showed that the delegated act changed one B6 datapoint: it asks for the water *consumed* at sites in water-stress areas, where the 2025 recommendation asked for the water *withdrawn* there. The note now says so. They are not the official text: for anything you file, index the official regulation with the download script and check it there.
 
 ## Tests
 
@@ -176,7 +176,7 @@ A scripted stand-in for the LLM drives the research loop, the revision round, th
 
 ## Sources
 
-* Citation quality, read as abstracts: [Enabling Large Language Models to Generate Text with Citations](https://doi.org/10.18653/v1/2023.emnlp-main.398) (EMNLP 2023; on its ELI5 set even the best models lacked complete citation support half the time), [Correctness is not Faithfulness in Retrieval Augmented Generation Attributions](https://doi.org/10.1145/3731120.3744592) (ICTIR 2025), [ARES](https://doi.org/10.18653/v1/2024.naacl-long.20) (NAACL 2024; automated judges calibrated on a few hundred human labels, the next step for the judge here)
+* Citation quality (summaries based on the abstracts): [Enabling Large Language Models to Generate Text with Citations](https://doi.org/10.18653/v1/2023.emnlp-main.398) (EMNLP 2023; on its ELI5 set even the best models lacked complete citation support half the time), [Correctness is not Faithfulness in Retrieval Augmented Generation Attributions](https://doi.org/10.1145/3731120.3744592) (ICTIR 2025), [ARES](https://doi.org/10.18653/v1/2024.naacl-long.20) (NAACL 2024; automated judges calibrated on a few hundred human labels, the next step for the judge here)
 * [Anthropic: Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval) and an independent ablation, [Does Document Structure Help Dense Retrieval? (2026)](https://arxiv.org/pdf/2610.10170)
 * [Is Agentic RAG worth it? An experimental comparison of RAG approaches (2026)](https://arxiv.org/abs/2601.07711v1)
 * [MTEB-NL and E5-NL: embedding benchmark and models for Dutch](https://arxiv.org/html/2509.12340v1)

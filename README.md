@@ -135,6 +135,8 @@ rag index
 | OpenAI | `LLM_PROVIDER=openai` + `OPENAI_API_KEY` | `gpt-5-mini` |
 | Ollama (free, local) | `LLM_PROVIDER=ollama`, then `ollama pull qwen2.5:7b` | `qwen2.5:7b` |
 
+Ollama reads only 4,096 tokens of a prompt by default and drops the rest without saying so; this app sends more. Start it with a larger window: `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`. The app warns when a prompt was probably cut.
+
 Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-encoder re-ranker.
 
 ## The knowledge base

@@ -28,7 +28,19 @@ _NO_CLAIM = re.compile(
 def _is_lead_in(text: str) -> bool:
     """A line that only announces what follows ("The datapoints are:"). With a number in it, it states a fact."""
     return text.rstrip("* ").endswith(":") and not re.search(r"\d{2,}", text)
-_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+_NUMBER = re.compile(r"(?<![A-Za-z\d])\d+(?:[.,]\d+)*")  # not the digit in a code: B3, S1, CO2
+
+
+def _numbers(text: str) -> set[float | str]:
+    """The numbers in a text as values, so 250 equals 250.0 and is not found inside 1250. Commas group thousands."""
+    found: set[float | str] = set()
+    for raw in _NUMBER.findall(text):
+        plain = raw.replace(",", "").rstrip(".")
+        try:
+            found.add(float(plain))
+        except ValueError:  # 1.2.3 is a section or version number
+            found.add(plain)
+    return found
 
 JUDGE_PROMPT = """You check whether each sentence of an answer is supported by the sources it cites.
 
@@ -79,8 +91,9 @@ def split_claims(answer: str) -> list[Claim]:
 
 def _lexical(claim: Claim, cited: list[Source]) -> tuple[bool, str]:
     text = " ".join(s.text + " " + s.heading for s in cited)
-    numbers = [n.replace(",", "") for n in _NUMBER.findall(CITATION.sub("", claim.text))]
-    missing_numbers = [n for n in numbers if n not in text.replace(",", "")]
+    in_sources = _numbers(text)
+    stated = [n.rstrip(".") for n in _NUMBER.findall(CITATION.sub("", claim.text))]
+    missing_numbers = [n for n in stated if not _numbers(n) <= in_sources]
     if missing_numbers:
         return False, f"numbers not in the cited sources: {', '.join(missing_numbers)}"
     words = set(tokenize(CITATION.sub("", claim.text)))

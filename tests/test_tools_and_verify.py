@@ -85,3 +85,13 @@ def test_a_calculation_becomes_a_source_that_can_be_cited(index):
     assert source.origin == "calculator" and source.text == "245000 / 1000 = 245"
     claims, _ = verify(f"That is 245 MWh, because 245000 / 1000 = 245 [{source.label}].", [source], llm=None)
     assert claims[0].supported
+
+
+def test_lexical_check_compares_numbers_as_values():
+    source = Source("S1", "Scope", "Thresholds", "Undertakings with fewer than 250 employees; the report covers 61,041 MWh under B3.", "", "knowledge base", "k")
+    supported = lambda answer: verify(answer, [source], llm=None)[0][0].supported  # noqa: E731
+    assert supported("It applies to undertakings with fewer than 250 employees [S1].")
+    assert not supported("It applies to undertakings with fewer than 25 employees [S1].")  # 25 is inside 250, not in the source
+    assert not supported("It applies to undertakings with fewer than 50 employees [S1].")
+    assert supported("The report covers 61041.0 MWh under B3 [S1].")  # the same value, written differently
+    assert not supported("The report covers 3 MWh under B3 [S1].")  # the 3 of B3 is a code, not an amount

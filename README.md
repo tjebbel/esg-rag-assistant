@@ -31,7 +31,7 @@ flowchart TD
 | Box in the diagram | Where it lives | What it does |
 |---|---|---|
 | Agent orchestrator | [`rag/agent.py`](rag/agent.py) | Tool-calling research loop: searches each part of the question, re-queries with other words when evidence is thin, stops when the evidence covers the question |
-| Vector search | [`rag/index.py`](rag/index.py), [`rag/embeddings.py`](rag/embeddings.py) | Dense embeddings (bge-small via fastembed, runs locally) and BM25 keyword scoring, fused with reciprocal rank fusion |
+| Vector search | [`rag/index.py`](rag/index.py), [`rag/embeddings.py`](rag/embeddings.py) | Dense embeddings (multilingual-e5-small via fastembed, runs locally, English and Dutch) and BM25 keyword scoring, fused with reciprocal rank fusion |
 | Web search | [`rag/structured.py`](rag/structured.py) | Tavily, switched on when `TAVILY_API_KEY` is set |
 | APIs & functions | [`rag/structured.py`](rag/structured.py), [`data/vs_disclosures.json`](data/vs_disclosures.json) | A structured catalog of disclosures B1 to B11 and C1 to C9, and a safe calculator for intensities and unit conversions |
 | Context assembly | [`rag/context.py`](rag/context.py) | Pools the hits of every tool call, merges duplicates, ranks them (optionally re-ranked by a cross-encoder) and numbers them S1, S2... within a size budget |
@@ -47,16 +47,19 @@ flowchart TD
 
 ## Results
 
-Retrieval, measured offline on 38 questions with the section that should come back (`rag eval --ablation`):
+Retrieval, measured on 61 questions with the section that should come back (`rag eval --ablation`; full table in [`eval/retrieval_results.md`](eval/retrieval_results.md)). The notes are in English; the 31 Dutch questions ask the same things in Dutch:
 
-| Index text | Questions | Mode | hit@5 | MRR |
-|---|---|---|---|---|
-| chunk text only | 30 English | keyword | 0.87 | 0.66 |
-| + Title > Section headers | 30 English | keyword | **0.97** | **0.84** |
-| chunk text only | 8 Dutch | keyword | 0.25 | 0.25 |
-| + Title > Section headers | 8 Dutch | keyword | 0.50 | 0.34 |
+| Index text | Mode | 30 English: hit@5 | MRR | 31 Dutch: hit@5 | MRR |
+|---|---|---|---|---|---|
+| chunk text only | keyword | 0.87 | 0.66 | 0.32 | 0.27 |
+| chunk text only | hybrid | 0.93 | 0.71 | 0.87 | 0.71 |
+| + Title > Section headers | keyword | 0.97 | 0.84 | 0.45 | 0.39 |
+| + Title > Section headers | dense | **1.00** | **0.93** | **0.94** | **0.84** |
+| + Title > Section headers | hybrid (default) | **1.00** | 0.87 | **0.94** | 0.81 |
 
-Two findings. Headers are worth keeping: the right passage comes first for 73% of the English questions instead of 57%. And keyword search cannot bridge languages: Dutch questions over English notes only find passages that share codes such as "B3" or "CSRD". That gap is what a multilingual embedding model is for (set `EMBEDDING_MODEL=sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`). Dense and hybrid rows need the embedding model download, so they are computed in CI (see the `retrieval` job's summary) or on your machine with the same command; the table in [`eval/retrieval_results.md`](eval/retrieval_results.md) grows with them.
+* **Headers are worth keeping.** They raise every row, for example keyword hit@5 from 0.87 to 0.97.
+* **Keyword search cannot bridge languages, a multilingual model can.** Dutch questions over English notes share little more than codes such as "B3". With the English embedding model the app started with, 22 of the 31 found their section; with multilingual-e5-small, now the default, 29 do, and English does not suffer. [`eval/embedding_models.md`](eval/embedding_models.md) compares four models.
+* **Hybrid search does not beat dense search here.** It finds the passage just as often and ranks it a little lower. It stays the default for exact codes and terms in uploaded documents, which these questions hardly test.
 
 Answers (`rag eval --answers`, needs an LLM) are scored on 10 answerable questions with key facts that must appear and 4 questions the knowledge base cannot answer, such as the Dutch corporate tax rate, where the right answer is "the sources do not cover this". The report lists fully correct answers, key-fact recall, the share of sentences their citations support, refusals on unanswerable questions, false refusals, latency, tokens and cost.
 
@@ -101,7 +104,7 @@ cd esg-rag-assistant
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env        # then add your API key
-rag index                   # builds the search index (downloads the embedding model once, about 70 MB)
+rag index                   # builds the search index (downloads the embedding model once, about 240 MB)
 streamlit run app.py
 ```
 
@@ -111,6 +114,7 @@ From the terminal:
 rag ask "What does disclosure B3 ask for?"
 rag eval                   # retrieval per search mode (no LLM)
 rag eval --ablation        # index variants and languages (no LLM); --write saves eval/retrieval_results.md
+rag eval --models BAAI/bge-small-en-v1.5,intfloat/multilingual-e5-small   # compare embedding models
 rag eval --answers --write # answer-level evaluation (LLM); saves eval/answer_results.md
 rag eval --answers --grounding --write      # also: do the facts disappear without their source?
 rag eval --answers --no-revision --write    # the same questions without the revision round
@@ -149,31 +153,32 @@ These are study notes in plain language, checked in December 2026, each listing 
 ## Tests
 
 ```bash
-pytest          # 34 tests, offline, no API key
+pytest          # 47 tests, offline, no API key
 ruff check .
 ```
 
-A scripted stand-in for the LLM drives the research loop, the revision round, the chunk contextualizer, the answer evaluation and a chat turn in the Streamlit app, and a hashing embedder replaces the downloaded model. One test guards a design choice: headers must keep beating plain chunk text in keyword search.
+A scripted stand-in for the LLM drives the research loop, the revision round, the chunk contextualizer, the answer evaluation and a chat turn in the Streamlit app, and a hashing embedder replaces the downloaded model. One test guards a design choice: headers must keep beating plain chunk text in keyword search. [`tests/test_documents.py`](tests/test_documents.py) covers what people upload: files with the same name, damaged and scanned PDFs, text without full stops, and page numbers in citations.
 
-## Trade-offs and what I would change
+## Trade-offs and what to change next
 
-* **Short written notes instead of the raw legal text.** Summaries of the standard make clean chunks and clear citations, but someone has to keep them current. I would add the official documents next to them and let the evaluation show which source answers better.
-* **My own BM25 and a NumPy index.** No vector database to run and every ranking step is readable and tested. Past a few hundred thousand passages this needs pgvector or Qdrant.
-* **An English embedding model.** It is small and fast, and the ablation shows the price: Dutch questions reach 0.62 hit@5 against 1.00 for English. A multilingual model should become the default.
-* **A second model call to check citations.** It doubles latency and cost per answer and catches unsupported sentences before the reader sees them. For a compliance topic I think that is the right side of the trade.
-* **What I would change first:** grow the answer-level questions beyond 30, because retrieval scores alone hide whether the final answer is right.
+* **Short written notes instead of the raw legal text.** Summaries of the standard make clean chunks and clear citations, but someone has to keep them current. The next step is to add the official documents and let the evaluation show which source answers better.
+* **A small BM25 of its own and a NumPy index.** No vector database to run and every ranking step is readable and tested. Past a few hundred thousand passages this needs pgvector or Qdrant.
+* **A multilingual embedding model.** It is three times the download of the English one it replaced (240 against 70 MB) and finds the section for 29 instead of 22 of the 31 Dutch questions. A half-size int8 version exists, but its scores changed with the processor, so it is an option and not the default.
+* **A second model call to check citations.** It doubles latency and cost per answer and catches unsupported sentences before the reader sees them. For a compliance topic that is the right side of the trade.
+* **First in line:** grow the answer-level questions beyond 30, because retrieval scores alone hide whether the final answer is right.
 
 ## Limits
 
 * The judge is itself a model and can be wrong; the interface shows its notes so a person can check.
 * The notes summarise the standard as of December 2026. Rules change: re-run the download script and re-index when the Commission publishes updates.
-* 38 retrieval and 30 answer questions are enough to compare variants, not to estimate accuracy to the percent.
+* 61 retrieval and 30 answer questions are enough to compare variants, not to estimate accuracy to the percent. Most Dutch questions are translations of the English ones.
+* The optional re-ranker (`RERANK=true`) only knows English.
 * The vector index is a NumPy matrix searched in full. That is instant for thousands of passages; for millions, put pgvector or Qdrant behind the same `search` method.
 
 ## Ideas to extend
 
 * Use the Claude API's native citations (search-result content blocks), which return the exact cited text with guaranteed valid pointers, next to the provider-neutral judge.
-* Make a multilingual embedding model the default and add Dutch documents.
+* Add Dutch documents, and a multilingual re-ranker.
 * Cache answers to frequent questions and show which sources changed since.
 
 ## Sources

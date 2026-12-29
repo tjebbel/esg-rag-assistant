@@ -42,23 +42,23 @@ flowchart TD
 * **Hybrid search, because standards are full of codes.** Embeddings understand "nature near my sites"; BM25 nails "B5", "Scope 2" and "NACE". Reciprocal rank fusion combines the two rankings without tuning weights.
 * **Research and writing are separate calls.** The research loop only gathers evidence. The answer is written in a fresh call that sees nothing but the question and the numbered sources, which keeps it from drifting into what the model "knows".
 * **Every sentence is checked.** Citations to sources that do not exist, factual sentences without a citation, and sentences their sources do not support are caught. Without a judge model a lexical check is used: most words and every number must appear in the cited source.
-* **Headings travel with the text.** Chunks keep their heading path ("Basic Module > B10 ..."), which is indexed with the text and shown with every citation. Measured below: it lifts keyword hit@5 from 0.87 to 0.97.
+* **Headings travel with the text.** Chunks keep their heading path ("Basic Module > B10 ..."), which is indexed with the text and shown with every citation. Measured below: it lifts keyword hit@5 from 0.82 to 0.97.
 * **Measured, not assumed.** Retrieval and answers are evaluated separately, so a bad answer can be traced to search or to writing. Every design choice in the index has an ablation row.
 
 ## Results
 
-Retrieval, measured on 61 questions with the section that should come back (`rag eval --ablation`; full table in [`eval/retrieval_results.md`](eval/retrieval_results.md)). The notes are in English; the 31 Dutch questions ask the same things in Dutch:
+Retrieval, measured on 67 questions with the section that should come back (`rag eval --ablation`; full table in [`eval/retrieval_results.md`](eval/retrieval_results.md)). The notes are in English; the 34 Dutch questions ask the same things in Dutch:
 
-| Index text | Mode | 30 English: hit@5 | MRR | 31 Dutch: hit@5 | MRR |
+| Index text | Mode | 33 English: hit@5 | MRR | 34 Dutch: hit@5 | MRR |
 |---|---|---|---|---|---|
-| chunk text only | keyword | 0.87 | 0.66 | 0.32 | 0.27 |
-| chunk text only | hybrid | 0.93 | 0.71 | 0.87 | 0.71 |
-| + Title > Section headers | keyword | 0.97 | 0.84 | 0.45 | 0.39 |
-| + Title > Section headers | dense | **1.00** | **0.93** | **0.94** | **0.84** |
-| + Title > Section headers | hybrid (default) | **1.00** | 0.87 | **0.94** | 0.81 |
+| chunk text only | keyword | 0.82 | 0.63 | 0.32 | 0.30 |
+| chunk text only | hybrid | 0.91 | 0.67 | 0.88 | 0.68 |
+| + Title > Section headers | keyword | 0.97 | 0.80 | 0.44 | 0.36 |
+| + Title > Section headers | dense | **1.00** | **0.93** | **0.91** | **0.81** |
+| + Title > Section headers | hybrid (default) | **1.00** | 0.87 | **0.91** | 0.80 |
 
-* **Headers are worth keeping.** They raise every row, for example keyword hit@5 from 0.87 to 0.97.
-* **Keyword search cannot bridge languages, a multilingual model can.** Dutch questions over English notes share little more than codes such as "B3". With the English embedding model the app started with, 22 of the 31 found their section; with multilingual-e5-small, now the default, 29 do, and English does not suffer. [`eval/embedding_models.md`](eval/embedding_models.md) compares four models.
+* **Headers are worth keeping.** They raise every row, for example keyword hit@5 from 0.82 to 0.97.
+* **Keyword search cannot bridge languages, a multilingual model can.** Dutch questions over English notes share little more than codes such as "B3". With the English embedding model the app started with, 22 of the 34 find their section; with multilingual-e5-small, now the default, 31 do, and English does not suffer. [`eval/embedding_models.md`](eval/embedding_models.md) compares four models.
 * **Hybrid search does not beat dense search here.** It finds the passage just as often and ranks it a little lower. It stays the default for exact codes and terms in uploaded documents, which these questions hardly test.
 
 Answers (`rag eval --answers`, needs an LLM) are scored on 10 answerable questions with key facts that must appear and 4 questions the knowledge base cannot answer, such as the Dutch corporate tax rate, where the right answer is "the sources do not cover this". The report lists fully correct answers, key-fact recall, the share of sentences their citations support, refusals on unanswerable questions, false refusals, latency, tokens and cost.
@@ -167,7 +167,7 @@ A scripted stand-in for the LLM drives the research loop, the revision round, th
 
 * **Short written notes instead of the raw legal text.** Summaries of the standard make clean chunks and clear citations, but someone has to check them against the source and keep them current; the correction described above shows what happens otherwise. The next step is to add the official documents and let the evaluation show which source answers better.
 * **A small BM25 of its own and a NumPy index.** No vector database to run and every ranking step is readable and tested. Past a few hundred thousand passages this needs pgvector or Qdrant.
-* **A multilingual embedding model.** It is three times the download of the English one it replaced (240 against 70 MB) and finds the section for 29 instead of 22 of the 31 Dutch questions. A half-size int8 version exists, but its scores changed with the processor, so it is an option and not the default.
+* **A multilingual embedding model.** It is three times the download of the English one it replaced (240 against 70 MB) and finds the section for 31 instead of 22 of the 34 Dutch questions. A half-size int8 version exists, but its scores changed with the processor, so it is an option and not the default.
 * **A second model call to check citations.** It doubles latency and cost per answer and catches unsupported sentences before the reader sees them. For a compliance topic that is the right side of the trade.
 * **First in line:** write key facts for the answer questions from the regulation itself instead of from the notes, so that the evaluation can catch a mistake in the notes.
 

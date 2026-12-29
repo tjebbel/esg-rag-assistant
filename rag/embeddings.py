@@ -1,8 +1,7 @@
 """Text embeddings.
 
-* ``fastembed`` (default): intfloat/multilingual-e5-small through ONNX (int8), runs on a laptop CPU,
-  downloads about 120 MB on first use. Chosen in eval/embedding_models.md: the best of four models on
-  English and Dutch questions together, and the smallest of the three multilingual ones.
+* ``fastembed`` (default): intfloat/multilingual-e5-small through ONNX, runs on a laptop CPU, downloads
+  about 240 MB on first use. eval/embedding_models.md shows how it compares.
 * ``hashing``: a dependency-free bag-of-words hash. Lexical, not semantic; used by the
   tests and as an offline fallback.
 """
@@ -33,12 +32,17 @@ def _normalise(matrix: np.ndarray) -> np.ndarray:
 
 
 # Models outside fastembed's own list: (Hugging Face repository, ONNX file, dimensions, download in GB).
-_CUSTOM = {"intfloat/multilingual-e5-small": ("Xenova/multilingual-e5-small", "onnx/model_quantized.onnx", 384, 0.12)}
+# The half-precision file gives the same rankings as the full one at half the size. The int8 file is half
+# that again, but its scores changed with the processor it ran on (eval/embedding_models.md).
+_CUSTOM = {
+    "intfloat/multilingual-e5-small": ("Xenova/multilingual-e5-small", "onnx/model_fp16.onnx", 384, 0.24),
+    "intfloat/multilingual-e5-small@int8": ("Xenova/multilingual-e5-small", "onnx/model_quantized.onnx", 384, 0.12),
+}
 
 
 def prefixes(model: str) -> tuple[str, str]:
     """(query prefix, passage prefix). The E5 family is trained with them and loses accuracy without."""
-    return ("query: ", "passage: ") if "e5" in model.lower().split("/")[-1].split("-") else ("", "")
+    return ("query: ", "passage: ") if "e5" in model.lower().split("/")[-1].split("@")[0].split("-") else ("", "")
 
 
 class FastEmbedEmbedder:

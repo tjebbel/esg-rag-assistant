@@ -1,7 +1,8 @@
 """Text embeddings.
 
-* ``fastembed`` (default): BAAI/bge-small-en-v1.5 through ONNX, runs on a laptop CPU,
-  downloads about 70 MB on first use.
+* ``fastembed`` (default): intfloat/multilingual-e5-small through ONNX (int8), runs on a laptop CPU,
+  downloads about 120 MB on first use. Chosen in eval/embedding_models.md: the best of four models on
+  English and Dutch questions together, and the smallest of the three multilingual ones.
 * ``hashing``: a dependency-free bag-of-words hash. Lexical, not semantic; used by the
   tests and as an offline fallback.
 """
@@ -15,7 +16,7 @@ from typing import Protocol
 
 import numpy as np
 
-DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_MODEL = "intfloat/multilingual-e5-small"
 
 
 class Embedder(Protocol):

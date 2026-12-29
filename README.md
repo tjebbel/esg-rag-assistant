@@ -153,7 +153,7 @@ These are study notes in plain language, checked in December 2026, each listing 
 ## Tests
 
 ```bash
-pytest          # 47 tests, offline, no API key
+pytest          # 48 tests, offline, no API key
 ruff check .
 ```
 

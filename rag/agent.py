@@ -81,6 +81,7 @@ class KnowledgeAssistant:
     reranker: Reranker | None = None
     max_research_steps: int = 6
     verify_answers: bool = True
+    revise: bool = True  # False: check the citations but keep the first answer (to measure what revising adds)
     use_judge: bool = True
     history: list[Message] = field(default_factory=list)
     history_turns: int = 3
@@ -131,7 +132,7 @@ class KnowledgeAssistant:
             claims, used = verify(text, sources, self.llm if self.use_judge else None)
             tokens[0] += used
             unsupported = [c for c in claims if c.supported is False]
-            if unsupported:
+            if unsupported and self.revise:
                 emit("revising", unsupported)
                 items = "\n".join(f"- {c.text} ({c.note})" for c in unsupported)
                 text = chat(answer_system, [*answer_messages, Message("assistant", text), Message("user", REPAIR_PROMPT.format(items=items))])
@@ -143,6 +144,12 @@ class KnowledgeAssistant:
         answer = Answer(question, text, sources, claims, session.steps, revised, first_draft if revised else "", tokens[0], tokens[1])
         emit("done", answer)
         return answer
+
+    def answer_from(self, question: str, sources: list[Source]) -> tuple[str, int, int]:
+        """Answer from given sources only: no research, no check. Returns the text and the tokens used."""
+        system = ANSWER_PROMPT.format(sources=format_sources(sources) or "(none)")
+        response = self.llm.chat(system, [Message("user", question)], None, max_tokens=1500)
+        return response.text.strip(), response.input_tokens, response.output_tokens
 
     def reset(self) -> None:
         self.history.clear()

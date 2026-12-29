@@ -74,7 +74,10 @@ class ResearchSession:
                 return self.lookup(args["query"])
             if call.name == "calculate":
                 value = calculate(args["expression"])
-                return self._log("calculate", args["expression"], f"{args['expression']} = {value:.6g}")
+                line = f"{args['expression']} = {value:.10g}"
+                # The result becomes a source, so the answer can cite the arithmetic it uses.
+                self.context.add_ranking([Candidate(f"calc:{args['expression']}", "Calculation", "", line, "", "calculator")])
+                return self._log("calculate", args["expression"], line)
             if call.name == "web_search" and self.web:
                 return self.web_search(args["query"])
             return self._log(call.name, json.dumps(args), f"Error: unknown tool {call.name}.", ok=False)

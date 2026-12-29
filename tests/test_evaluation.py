@@ -141,3 +141,44 @@ def test_cli_ablation_runs_offline(capsys):
 def test_default_retrieval_report_only_shows_meaningful_modes(index):
     report = evaluate(index, load_questions()[:5])
     assert list(report) == ["keyword"]
+
+
+def test_grounding_takes_away_the_sources_with_the_facts():
+    from rag.context import Source
+
+    sources = [Source("S1", "Note", "", "Published on 21 September 2026.", "", "kb", "a"), Source("S2", "Note", "", "About banks.", "", "kb", "b")]
+    seen = []
+
+    class Assistant:
+        def __init__(self, reply):
+            self.reply = reply
+
+        def answer_from(self, question, kept):
+            seen.append([s.label for s in kept])
+            return self.reply, 10, 5
+
+    facts = [["21 september 2026"]]
+    assert answer_eval.is_grounded(Assistant("The sources do not say."), "When?", sources, facts)[0] is True
+    assert answer_eval.is_grounded(Assistant("On 21 September 2026."), "When?", sources, facts)[0] is False
+    assert seen == [["S2"], ["S2"]]
+    assert answer_eval.is_grounded(Assistant("x"), "Was it 21 September 2026?", sources, facts)[0] is None
+
+
+def test_every_key_fact_can_be_found_or_computed_from_the_corpus():
+    text = answer_eval._normal(" ".join(p.read_text() for p in CORPUS.glob("*.md")))
+    computed = {"15.25", "250", "245 mwh", "78,5"}  # results of arithmetic, not quoted in the notes as such
+    dutch = {"niet verplicht", "option a", "divided", "may not"}
+    for item in answer_eval.load():
+        for alternatives in item.get("facts", []):
+            known = any(answer_eval._normal(a) in text for a in alternatives)
+            assert known or {a.lower() for a in alternatives} & (computed | dutch), (item["question"], alternatives)
+
+
+def test_revision_can_be_switched_off(index):
+    from fakes import ScriptedLLM, answer
+
+    from rag.agent import KnowledgeAssistant
+
+    llm = ScriptedLLM([answer("DONE"), answer("Everyone reports it [S1]."), answer('[{"n": 1, "supported": false, "note": "no"}]')])
+    result = KnowledgeAssistant(llm, index, revise=False).ask("Who reports?")
+    assert not result.revised and len(result.unsupported) == 1

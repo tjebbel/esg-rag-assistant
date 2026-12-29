@@ -67,3 +67,21 @@ def test_lexical_check_without_a_judge():
 def test_judge_reply_parsing_is_tolerant():
     assert _parse_verdicts('Sure: [{"n": 1, "supported": true}, {"n": 2, "supported": false, "note": "wrong"}]') == {1: (True, ""), 2: (False, "wrong")}
     assert _parse_verdicts("not json") == {}
+
+
+def test_lead_ins_and_refusals_are_not_counted_as_unsupported_facts():
+    answer = (
+        "The sources do not give Heineken's emissions.\n\nThe datapoints are:\n- Energy in MWh [S1].\n\n"
+        "Companies with 1,000 employees report:\n\nBiodiversity is mandatory."
+    )
+    claims, _ = verify(answer, SOURCES, llm=None)
+    assert [c.supported for c in claims] == [None, None, True, False, False]  # a lead-in with a figure is still a claim
+
+
+def test_a_calculation_becomes_a_source_that_can_be_cited(index):
+    session = ResearchSession(index, Catalog())
+    session.execute(ToolCall("1", "calculate", {"expression": "245000 / 1000"}))
+    source = session.context.assemble("kWh to MWh")[0]
+    assert source.origin == "calculator" and source.text == "245000 / 1000 = 245"
+    claims, _ = verify(f"That is 245 MWh, because 245000 / 1000 = 245 [{source.label}].", [source], llm=None)
+    assert claims[0].supported

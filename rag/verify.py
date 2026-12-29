@@ -16,10 +16,18 @@ from .llm import LLM, Message
 
 CITATION = re.compile(r"\[(S\d+)\]")
 _NO_CLAIM = re.compile(
-    r"\b(do(es)? not (cover|say|mention|state|specify)|not covered|no information|could not find|"
-    r"cannot find|isn't covered|aren't covered|not in the sources)\b",
+    r"\b(do(es)? not (cover|say|mention|state|specify|give|name|contain|include|list|provide|answer)|"
+    r"don't (cover|say|mention|state|give|name)|doesn't (cover|say|mention|state|give|name)|"
+    r"(sources?|notes?|passages?) (give|name|contain|mention)s? no|not covered|no information|could not find|"
+    r"cannot find|isn't covered|aren't covered|not in the sources|"
+    r"bronnen (noemen|geven|bevatten|vermelden)\b[^.]*\b(geen|niet)|niet in de bronnen)\b",
     re.IGNORECASE,
 )
+
+
+def _is_lead_in(text: str) -> bool:
+    """A line that only announces what follows ("The datapoints are:"). With a number in it, it states a fact."""
+    return text.rstrip("* ").endswith(":") and not re.search(r"\d{2,}", text)
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 
 JUDGE_PROMPT = """You check whether each sentence of an answer is supported by the sources it cites.
@@ -91,7 +99,7 @@ def verify(answer: str, sources: list[Source], llm: LLM | None = None) -> tuple[
         unknown = [c for c in claim.citations if c not in by_label]
         if unknown:
             claim.supported, claim.note = False, f"cites {', '.join(unknown)}, which does not exist"
-        elif not claim.citations and _NO_CLAIM.search(claim.text):
+        elif not claim.citations and (_NO_CLAIM.search(claim.text) or _is_lead_in(claim.text)):
             claim.supported = None
         elif not claim.citations:
             claim.supported, claim.note = False, "no citation"

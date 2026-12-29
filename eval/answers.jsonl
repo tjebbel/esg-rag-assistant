@@ -8,7 +8,23 @@
 {"question": "From how many employees does the employee turnover rate have to be reported?", "facts": [["50"]]}
 {"question": "Can I convert gigajoules to MWh, and how?", "facts": [["3.6", "3,6"]]}
 {"question": "Moet ik Scope 3-emissies rapporteren in de Basismodule?", "facts": [["scope 3"], ["niet verplicht", "hoeft niet", "geen verplicht", "niet vereist", "niet gevraagd", "vraagt niet", "optioneel", "vrijwillig"]]}
+{"question": "Which method does B3 ask for to calculate Scope 2 emissions?", "facts": [["location-based", "location based"]]}
+{"question": "What reporting options can a company choose in B1, and what do they mean?", "facts": [["option a", "a:", "**a**", "a ("], ["comprehensive"]]}
+{"question": "By when do Member States have to transpose the Omnibus I Directive into national law?", "facts": [["19 march 2027"]]}
+{"question": "On which date did the Omnibus I Directive enter into force?", "facts": [["18 march 2026"]]}
+{"question": "When does a non-EU group still fall under CSRD after the Omnibus?", "facts": [["450"], ["200"]]}
+{"question": "May a large customer demand more sustainability data from a supplier with 300 employees than the Voluntary Standard covers?", "facts": [["may not", "cannot", "can't", "not allowed", "may refuse", "no,", "no."], ["voluntary standard"]]}
+{"question": "Our Scope 1 is 25 tCO2e, Scope 2 is 36 tCO2e and turnover is EUR 4 million. What is our GHG intensity?", "facts": [["15.25", "15,25"]]}
+{"question": "How many MWh is 900 GJ of district heating?", "facts": [["250"]]}
+{"question": "Does solar power that we export to the grid count as our energy consumption?", "facts": [["not", "no"], ["use", "uses", "used", "self"]]}
+{"question": "Under which conditions do we have to report pollutants under B4?", "facts": [["law", "regulation", "legal"], ["environmental management system", "ems"]]}
+{"question": "Hoeveel MWh is 78.500 kWh?", "facts": [["78,5", "78.5"]]}
+{"question": "Welke bedrijven beschermt het waardeketenplafond?", "facts": [["1.000", "1,000", "1000"]]}
 {"question": "What is the corporate income tax rate in the Netherlands?", "out_of_scope": true}
 {"question": "Which bank offers the lowest interest rate on green loans for SMEs?", "out_of_scope": true}
 {"question": "How many tonnes of CO2 did Heineken emit last year?", "out_of_scope": true}
 {"question": "What are the reporting deadlines under the UK Sustainability Disclosure Standards?", "out_of_scope": true}
+{"question": "What emission factor should I use for one litre of diesel in the Netherlands in 2025?", "out_of_scope": true}
+{"question": "How much does an auditor charge to check a Voluntary Standard report?", "out_of_scope": true}
+{"question": "What is the penalty for a small company that publishes no Voluntary Standard report?", "out_of_scope": true}
+{"question": "Wat is de deadline voor de aangifte vennootschapsbelasting over 2025?", "out_of_scope": true}

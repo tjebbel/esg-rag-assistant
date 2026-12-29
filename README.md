@@ -77,10 +77,10 @@ Run on 25 December 2026 with `claude-sonnet-5-5` ([`eval/answer_results.md`](eva
 How to read this:
 
 * **All three misses come from how refusals are detected.** The two "refused" answers are complete and contain every key fact; each ends by naming one detail the sources do not cover, and the detector reads that sentence as a refusal. The third said the sources name no bank and no interest rates, then added what the sources do say about bank data requests, which the detector counts as answering. On a closer read, none of the three is a wrong answer. The detector now looks only at the opening paragraph; re-scoring the same stored answers with it gives 10 of 10 and 4 of 4. The table shows the run as it was first scored.
-* **One in ten sentences is not backed by its citation**, even after the revision round. That is the number I would work on first.
-* **The 90% measures correctness, not faithfulness.** It says the cited passage supports the sentence. It does not say the model used that passage: research separates the two and finds that up to 57% of citations can be attached after the fact to something the model already "knew" ([Wallat et al. 2025](https://doi.org/10.1145/3731120.3744592)). Testing that means removing a cited passage and checking whether the answer changes, which this project does not do.
-* **The revision round fires on most answers (86%)**, which roughly doubles latency and tokens. Whether it earns that is not measured here: there is no run without it.
-* **Fourteen questions is a smoke test**, not a benchmark. The whole run cost about $0.51 at $2 and $10 per million tokens.
+* **Part of the unsupported 10% was the checker's fault.** Of the ten rejected sentences in the answerable questions, four only announced a list ("The datapoints are:"), which states nothing to back up. The checker now skips such lead-ins and honest "the sources do not give ..." sentences, and the result of a calculation counts as a source that can be cited. Re-scoring the same stored answers without the four lead-ins gives 94% (90 of 96). Six sentences remain without support.
+* **The 90% measures correctness, not faithfulness.** It says the cited passage supports the sentence. It does not say the model used that passage: research separates the two and finds that up to 57% of citations can be attached after the fact to something the model already "knew" ([Wallat et al. 2025](https://doi.org/10.1145/3731120.3744592)). `rag eval --answers --grounding` now tests this: it takes away the sources that hold the key facts, asks again, and counts how often the facts come back anyway. It has not been run yet.
+* **The revision round fires on most answers (86%)**, which roughly doubles latency and tokens. Whether it earns that has not been measured yet; `--no-revision` runs the same questions without it.
+* **Fourteen questions is a smoke test**, not a benchmark. The set has since grown to 30 (22 answerable, 8 not), so the next run will not be directly comparable. The whole run cost about $0.51 at $2 and $10 per million tokens.
 
 ### Contextual retrieval, opt-in and measured
 
@@ -112,6 +112,8 @@ rag ask "What does disclosure B3 ask for?"
 rag eval                   # retrieval per search mode (no LLM)
 rag eval --ablation        # index variants and languages (no LLM); --write saves eval/retrieval_results.md
 rag eval --answers --write # answer-level evaluation (LLM); saves eval/answer_results.md
+rag eval --answers --grounding --write      # also: do the facts disappear without their source?
+rag eval --answers --no-revision --write    # the same questions without the revision round
 ```
 
 Index the official texts as well:
@@ -147,7 +149,7 @@ These are study notes in plain language, checked in December 2026, each listing 
 ## Tests
 
 ```bash
-pytest          # 29 tests, offline, no API key
+pytest          # 34 tests, offline, no API key
 ruff check .
 ```
 
@@ -159,13 +161,13 @@ A scripted stand-in for the LLM drives the research loop, the revision round, th
 * **My own BM25 and a NumPy index.** No vector database to run and every ranking step is readable and tested. Past a few hundred thousand passages this needs pgvector or Qdrant.
 * **An English embedding model.** It is small and fast, and the ablation shows the price: Dutch questions reach 0.62 hit@5 against 1.00 for English. A multilingual model should become the default.
 * **A second model call to check citations.** It doubles latency and cost per answer and catches unsupported sentences before the reader sees them. For a compliance topic I think that is the right side of the trade.
-* **What I would change first:** grow the 14 answer-level questions, because retrieval scores alone hide whether the final answer is right.
+* **What I would change first:** grow the answer-level questions beyond 30, because retrieval scores alone hide whether the final answer is right.
 
 ## Limits
 
 * The judge is itself a model and can be wrong; the interface shows its notes so a person can check.
 * The notes summarise the standard as of December 2026. Rules change: re-run the download script and re-index when the Commission publishes updates.
-* 38 retrieval and 14 answer questions are enough to compare variants, not to estimate accuracy to the percent.
+* 38 retrieval and 30 answer questions are enough to compare variants, not to estimate accuracy to the percent.
 * The vector index is a NumPy matrix searched in full. That is instant for thousands of passages; for millions, put pgvector or Qdrant behind the same `search` method.
 
 ## Ideas to extend

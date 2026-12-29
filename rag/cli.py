@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     evaluation.add_argument("-k", type=int, default=5)
     evaluation.add_argument("--ablation", action="store_true", help="Compare index text variants per language")
     evaluation.add_argument("--answers", action="store_true", help="Answer-level evaluation (needs an LLM)")
+    evaluation.add_argument("--no-revision", action="store_true", help="With --answers: check citations but keep the first answer")
+    evaluation.add_argument("--grounding", action="store_true", help="With --answers: ask again without the sources that hold the key facts")
     evaluation.add_argument("--limit", type=int, help="Only the first N answer questions")
     evaluation.add_argument("--write", action="store_true", help="Save the results in eval/")
     commands.add_parser("contextualize", help="Write an LLM context sentence for every chunk (contextual retrieval)")
@@ -91,9 +93,16 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "eval":  # --answers
         index = assistant.index
-        results = answer_eval.run(lambda: build_assistant(index), limit=args.limit, progress=lambda line: print(line, file=sys.stderr))
+
+        def fresh() -> KnowledgeAssistant:
+            made = build_assistant(index)
+            made.revise = not args.no_revision
+            return made
+
+        results = answer_eval.run(fresh, limit=args.limit, progress=lambda line: print(line, file=sys.stderr), grounding=args.grounding)
+        name = "answer_results_no_revision" if args.no_revision else "answer_results"
         model = f"{type(assistant.llm).__name__} · {assistant.llm.model}"
-        print(answer_eval.write(results, model, EVAL_DIR) if args.write else answer_eval.to_markdown(results, model))
+        print(answer_eval.write(results, model, EVAL_DIR, name) if args.write else answer_eval.to_markdown(results, model))
         return 0
 
     answer = assistant.ask(args.question, on_event)

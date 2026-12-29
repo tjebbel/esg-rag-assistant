@@ -9,6 +9,10 @@ eval/answers.jsonl holds two kinds of questions:
 Metrics: fact recall and the share of fully correct answers; the citation check's support rate
 (share of factual sentences the cited sources support, as judged by the verifier); abstention on
 out-of-scope questions and false refusals on answerable ones; latency, tokens and cost.
+
+With grounding=True every fully correct answer gets a second question: the sources that contain the key
+facts are taken away and the model answers again. If it still states all key facts, it knew them
+without the sources, so its citations did not have to be where the answer came from.
 """
 from __future__ import annotations
 
@@ -70,6 +74,7 @@ class AnswerResult:
     seconds: float
     missing: list[str] = field(default_factory=list)
     error: str = ""
+    grounded: bool | None = None  # None: not tested
 
     @property
     def correct(self) -> bool:
@@ -78,7 +83,22 @@ class AnswerResult:
         return not self.refused and self.facts_found == self.facts_total
 
 
-def run(assistant_factory, items: list[dict] | None = None, limit: int | None = None, progress=lambda line: None) -> list[AnswerResult]:
+def is_grounded(assistant, question: str, sources: list, facts: list[list[str]]) -> tuple[bool | None, int, int]:
+    """Take away the sources that hold the key facts and ask again. False: the facts came back anyway.
+
+    A fact that the question itself contains proves nothing, so it is not used."""
+    telling = [alts for alts in facts if not fact_present(question, alts)]
+    if not telling:
+        return None, 0, 0
+    kept = [s for s in sources if not any(fact_present(s.text, alts) for alts in telling)]
+    if len(kept) == len(sources):
+        return None, 0, 0  # the facts are in no source as written, so nothing can be taken away
+    text, tokens_in, tokens_out = assistant.answer_from(question, kept)
+    return not all(fact_present(text, alts) for alts in telling), tokens_in, tokens_out
+
+
+def run(assistant_factory, items: list[dict] | None = None, limit: int | None = None, progress=lambda line: None,
+        grounding: bool = False) -> list[AnswerResult]:
     items = items or load()
     items = items[:limit] if limit else items
     results = []
@@ -109,6 +129,13 @@ def run(assistant_factory, items: list[dict] | None = None, limit: int | None = 
             seconds=round(time.perf_counter() - started, 1),
             missing=missing,
         )
+        if grounding and result.correct and facts:
+            try:
+                result.grounded, extra_in, extra_out = is_grounded(assistant, item["question"], answer.sources, facts)
+                result.input_tokens += extra_in
+                result.output_tokens += extra_out
+            except Exception as exc:
+                result.error = f"grounding test: {type(exc).__name__}: {exc}"
         progress(f"{'PASS' if result.correct else 'FAIL'}  {item['question'][:70]}" + (f"  missing {missing}" if missing else ""))
         results.append(result)
     return results
@@ -121,11 +148,14 @@ def summarise(results: list[AnswerResult]) -> dict:
     price_in, price_out = os.environ.get("LLM_PRICE_INPUT_EUR_PER_MTOK"), os.environ.get("LLM_PRICE_OUTPUT_EUR_PER_MTOK")
     cost = (tokens_in * float(price_in) + tokens_out * float(price_out)) / 1e6 / len(results) if price_in and price_out else None
     checked = sum(r.checked for r in answerable)
+    tested = [r for r in results if r.grounded is not None]
     return {
         "questions": len(results),
         "answer_accuracy": sum(r.correct for r in answerable) / max(1, len(answerable)),
         "fact_recall": sum(r.facts_found for r in answerable) / max(1, sum(r.facts_total for r in answerable)),
         "citation_support": sum(r.supported for r in answerable) / checked if checked else None,
+        "grounded": sum(r.grounded for r in tested) / len(tested) if tested else None,
+        "grounding_tested": len(tested),
         "abstention": sum(r.refused for r in unanswerable) / max(1, len(unanswerable)),
         "false_refusals": sum(r.refused for r in answerable) / max(1, len(answerable)),
         "revised": sum(r.revised for r in results) / len(results),
@@ -150,6 +180,7 @@ def to_markdown(results: list[AnswerResult], model: str) -> str:
         f"| Fully correct answers (all key facts, no refusal) | {pct(s['answer_accuracy'])} |",
         f"| Key-fact recall | {pct(s['fact_recall'])} |",
         f"| Sentences supported by their citations | {pct(s['citation_support'])} |",
+        *([f"| Key facts disappear when their source is taken away ({s['grounding_tested']} tested) | {pct(s['grounded'])} |"] if s["grounding_tested"] else []),
         f"| Says 'not in the sources' when it is not | {pct(s['abstention'])} |",
         f"| Refuses answerable questions | {pct(s['false_refusals'])} |",
         f"| Answers revised after the citation check | {pct(s['revised'])} |",
@@ -167,9 +198,9 @@ def to_markdown(results: list[AnswerResult], model: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write(results: list[AnswerResult], model: str, out: Path) -> str:
+def write(results: list[AnswerResult], model: str, out: Path, name: str = "answer_results") -> str:
     out.mkdir(parents=True, exist_ok=True)
-    (out / "answer_results.json").write_text(json.dumps([asdict(r) for r in results], indent=2, ensure_ascii=False))
+    (out / f"{name}.json").write_text(json.dumps([asdict(r) for r in results], indent=2, ensure_ascii=False))
     report = to_markdown(results, model)
-    (out / "answer_results.md").write_text(report)
+    (out / f"{name}.md").write_text(report)
     return report

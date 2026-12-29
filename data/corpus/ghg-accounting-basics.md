@@ -1,7 +1,7 @@
 ---
 title: Greenhouse gas accounting basics for SMEs
-sources: https://ghgprotocol.org/corporate-standard ; https://ghgprotocol.org/scope-2-guidance
-reviewed: 2026-12-19
+sources: https://ghgprotocol.org/corporate-standard ; https://ghgprotocol.org/scope-2-guidance ; https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj/eng
+reviewed: 2026-12-29
 ---
 
 # Greenhouse gas accounting basics for SMEs
@@ -18,7 +18,7 @@ The GHG Protocol Corporate Standard, the most widely used method, sorts a compan
 - **Scope 2**: indirect emissions from the generation of the electricity, steam, heat or cooling the company buys and uses.
 - **Scope 3**: all other indirect emissions in the value chain, for example purchased goods, business travel, commuting, transport by suppliers and the use of sold products. Scope 3 is often the largest share but the hardest to measure.
 
-The Basic Module of the Voluntary Standard asks for Scope 1 and Scope 2; Scope 3 is not a required datapoint there. The Comprehensive Module adds considerations for GHG reporting under B3 and asks for Scope 3 targets in C3 when a company has set significant ones.
+The Basic Module of the Voluntary Standard asks for Scope 1 and Scope 2; Scope 3 is not a required datapoint there. The Comprehensive Module explains when Scope 3 figures can be appropriate, for example in manufacturing, agrifood, construction and packaging, and asks for Scope 3 targets in C3 when a company has set significant ones.
 
 ## Location-based and market-based Scope 2
 
@@ -40,7 +40,7 @@ Example: 120,000 kWh of electricity with a grid factor of 0.30 kg CO2e per kWh g
 
 ## GHG intensity
 
-The Voluntary Standard asks for GHG intensity as gross emissions divided by turnover. Example: Scope 1 of 25 tCO2e plus Scope 2 of 36 tCO2e on a turnover of EUR 4 million gives 61 / 4 = 15.25 tCO2e per million euro.
+GHG intensity is gross emissions divided by turnover, and makes companies of different sizes comparable. Banks and customers often ask for it. The VSME recommendation of 2025 included it in B3; the Voluntary Standard adopted in 2026 does not, so a company that reports it does so as extra information. Example: Scope 1 of 25 tCO2e plus Scope 2 of 36 tCO2e on a turnover of EUR 4 million gives 61 / 4 = 15.25 tCO2e per million euro.
 
 ## Good practice
 

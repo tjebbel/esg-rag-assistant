@@ -4,7 +4,7 @@
 
 ![tests](https://github.com/tjebbel/esg-rag-assistant/actions/workflows/ci.yml/badge.svg)
 
-**[See recorded answers to the 14 evaluation questions](https://huggingface.co/spaces/Tjebbe/esg-rag-assistant)** (recordings from the evaluation run; the page does not call a model).
+**[See recorded answers to the 14 evaluation questions](https://huggingface.co/spaces/Tjebbe/esg-rag-assistant)** (recordings from the evaluation run of 25 December; the page does not call a model, and marks the four answers that the correction below makes outdated).
 
 The knowledge base covers the EU **Voluntary Standard** for sustainability reporting (VS, formerly VSME, adopted as Delegated Regulation (EU) 2026/1560), **CSRD after the Omnibus I Directive**, and **greenhouse gas accounting** for small and medium-sized companies. Add the official texts or your own PDFs and it searches those too.
 
@@ -83,7 +83,8 @@ How to read this:
 * **Part of the unsupported 10% was the checker's fault.** Of the ten rejected sentences in the answerable questions, four only announced a list ("The datapoints are:"), which states nothing to back up. The checker now skips such lead-ins and honest "the sources do not give ..." sentences, and the result of a calculation counts as a source that can be cited. Re-scoring the same stored answers without the four lead-ins gives 94% (90 of 96). Six sentences remain without support.
 * **The 90% measures correctness, not faithfulness.** It says the cited passage supports the sentence. It does not say the model used that passage: research separates the two and finds that up to 57% of citations can be attached after the fact to something the model already "knew" ([Wallat et al. 2025](https://doi.org/10.1145/3731120.3744592)). `rag eval --answers --grounding` now tests this: it takes away the sources that hold the key facts, asks again, and counts how often the facts come back anyway. It has not been run yet.
 * **The revision round fires on most answers (86%)**, which roughly doubles latency and tokens. Whether it earns that has not been measured yet; `--no-revision` runs the same questions without it.
-* **Fourteen questions is a smoke test**, not a benchmark. The set has since grown to 30 (22 answerable, 8 not), so the next run will not be directly comparable. The whole run cost about $0.51 at $2 and $10 per million tokens.
+* **Four of these answers were right by the notes and wrong by the law.** On 29 December the notes were compared with the text of Regulation (EU) 2026/1560, and some still followed the 2025 recommendation it replaced: GHG intensity in B3, the turnover rate in B8 from 50 employees, training hours by gender. The assistant quoted those notes faithfully, the judge confirmed the citations and the key facts matched, because question, answer and check all came from the same notes. No score in this table can show such a mistake; only a comparison with the primary source can. The notes and questions are corrected, [`vs-changes-since-vsme.md`](data/corpus/vs-changes-since-vsme.md) lists the differences, and a test keeps the old rules out. The answers have not been measured again yet.
+* **Fourteen questions is a smoke test**, not a benchmark. The set has since grown to 33 (25 answerable, 8 not), so the next run will not be directly comparable. The whole run cost about $0.51 at $2 and $10 per million tokens.
 
 ### Contextual retrieval, opt-in and measured
 
@@ -146,7 +147,8 @@ Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-enco
 | [`vs-overview.md`](data/corpus/vs-overview.md) | What the Voluntary Standard is, how it went from EFRAG's VSME (2024) to a delegated regulation (2026), who it is for |
 | [`vs-basic-module.md`](data/corpus/vs-basic-module.md) | Disclosures B1 to B11 and when each applies |
 | [`vs-comprehensive-module.md`](data/corpus/vs-comprehensive-module.md) | Disclosures C1 to C9 |
-| [`csrd-after-omnibus.md`](data/corpus/csrd-after-omnibus.md) | CSRD scope after Directive (EU) 2026/470 and the value-chain cap |
+| [`vs-changes-since-vsme.md`](data/corpus/vs-changes-since-vsme.md) | What the adopted standard changed compared with the VSME recommendation of 2025 |
+| [`csrd-after-omnibus.md`](data/corpus/csrd-after-omnibus.md) | CSRD scope after Directive (EU) 2026/470, the value-chain cap and the datapoints it covers |
 | [`ghg-accounting-basics.md`](data/corpus/ghg-accounting-basics.md) | Scopes 1 to 3, location- and market-based Scope 2, GHG intensity |
 | [`energy-data-for-sme-reports.md`](data/corpus/energy-data-for-sme-reports.md) | Collecting energy data for B3: sources, conversions, renewable or not |
 
@@ -155,7 +157,7 @@ These are study notes in plain language, checked in December 2026, each listing 
 ## Tests
 
 ```bash
-pytest          # 47 tests, offline, no API key
+pytest          # 48 tests, offline, no API key
 ruff check .
 ```
 
@@ -163,17 +165,17 @@ A scripted stand-in for the LLM drives the research loop, the revision round, th
 
 ## Trade-offs and what to change next
 
-* **Short written notes instead of the raw legal text.** Summaries of the standard make clean chunks and clear citations, but someone has to keep them current. The next step is to add the official documents and let the evaluation show which source answers better.
+* **Short written notes instead of the raw legal text.** Summaries of the standard make clean chunks and clear citations, but someone has to check them against the source and keep them current; the correction described above shows what happens otherwise. The next step is to add the official documents and let the evaluation show which source answers better.
 * **A small BM25 of its own and a NumPy index.** No vector database to run and every ranking step is readable and tested. Past a few hundred thousand passages this needs pgvector or Qdrant.
 * **A multilingual embedding model.** It is three times the download of the English one it replaced (240 against 70 MB) and finds the section for 29 instead of 22 of the 31 Dutch questions. A half-size int8 version exists, but its scores changed with the processor, so it is an option and not the default.
 * **A second model call to check citations.** It doubles latency and cost per answer and catches unsupported sentences before the reader sees them. For a compliance topic that is the right side of the trade.
-* **First in line:** grow the answer-level questions beyond 30, because retrieval scores alone hide whether the final answer is right.
+* **First in line:** write key facts for the answer questions from the regulation itself instead of from the notes, so that the evaluation can catch a mistake in the notes.
 
 ## Limits
 
 * The judge is itself a model and can be wrong; the interface shows its notes so a person can check.
-* The notes summarise the standard as of December 2026. Rules change: re-run the download script and re-index when the Commission publishes updates.
-* 61 retrieval and 30 answer questions are enough to compare variants, not to estimate accuracy to the percent. Most Dutch questions are translations of the English ones.
+* The notes summarise the standard as of December 2026. The Basic and Comprehensive Module were checked against the regulation on 29 December 2026, by reading summaries of its paragraphs next to EFRAG's Digital Template 2.0.1, not by a lawyer. Rules change: re-run the download script and re-index when the Commission publishes updates.
+* 67 retrieval and 33 answer questions are enough to compare variants, not to estimate accuracy to the percent. Most Dutch questions are translations of the English ones.
 * The optional re-ranker (`RERANK=true`) only knows English.
 * The vector index is a NumPy matrix searched in full. That is instant for thousands of passages; for millions, put pgvector or Qdrant behind the same `search` method.
 

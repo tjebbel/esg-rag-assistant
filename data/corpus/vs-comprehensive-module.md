@@ -1,12 +1,12 @@
 ---
 title: Voluntary Standard - Comprehensive Module (C1 to C9)
-sources: https://knowledgehub.efrag.org/eng/interactive/vsme ; https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj
-reviewed: 2026-12-19
+sources: https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj/eng ; https://www.efrag.org/en/vs-digital-template-and-xbrl-taxonomy
+reviewed: 2026-12-29
 ---
 
 # Voluntary Standard - Comprehensive Module (C1 to C9)
 
-Study notes in plain language, not the official text. A company can only use the Comprehensive Module together with the Basic Module (reporting option B). Several disclosures apply only in specific circumstances.
+Study notes in plain language, not the official text. They follow Annex I of Delegated Regulation (EU) 2026/1560, paragraphs 44 to 64. A company can only use the Comprehensive Module together with the Basic Module (reporting option B). Several disclosures apply only in specific circumstances, and C1, the targets in C3, C4, the turnover rate in C5, C6 and C7 are voluntary for companies with 10 employees or fewer.
 
 ## C1 Strategy: business model and sustainability-related initiatives
 
@@ -26,7 +26,7 @@ If the company has identified gross climate-related risks: the climate hazards a
 
 ## C5 Additional (general) workforce characteristics
 
-For companies with 50 or more employees: the ratio of women to men at management level, and the number of self-employed people working exclusively for the company and of temporary workers from employment agencies.
+The employee turnover rate: employees who left during the year, compared with the average number of employees. A company may also give the ratio of women to men at management level, the number of self-employed people without staff who work exclusively for it, and the number of temporary workers from employment agencies. There is no threshold of 50 employees; the 2025 recommendation had one, for the turnover rate in B8 and for C5.
 
 ## C6 Additional own workforce information - human rights policies and processes
 
@@ -36,9 +36,9 @@ Yes or no answers: does the company have a code of conduct or human rights polic
 
 Yes or no answers on whether there were confirmed incidents in the own workforce of child labour, forced labour, human trafficking, discrimination or other severe issues, and optionally what the company did about them. The company also says whether it knows of confirmed incidents involving workers in its value chain, affected communities, or consumers and end-users.
 
-## C8 Revenues from certain sectors and exclusion from EU reference benchmarks
+## C8 Revenues from certain activities
 
-Revenue from controversial weapons, from the cultivation and production of tobacco, from fossil fuels (with coal, oil and gas shown separately), and from the manufacture of pesticides and other agrochemical products, for the sectors the company is active in. Every company using the module states whether it is excluded from the EU Paris-aligned benchmarks.
+Revenue from prohibited weapons (anti-personnel mines, cluster munitions, chemical and biological weapons), from the cultivation and production of tobacco, from fossil fuels (with coal, oil and gas shown separately), and from chemicals production (NACE division 20.2), for the sectors the company is active in. The question whether a company is excluded from the EU Paris-aligned benchmarks was part of the 2025 recommendation, not of the adopted standard.
 
 ## C9 Gender diversity ratio in the governance body
 

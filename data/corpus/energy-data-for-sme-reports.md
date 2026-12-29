@@ -1,7 +1,7 @@
 ---
 title: Collecting energy data for an SME sustainability report
-sources: https://knowledgehub.efrag.org/eng/interactive/vsme
-reviewed: 2026-12-19
+sources: https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj/eng ; https://knowledgehub.efrag.org/eng/interactive/vsme
+reviewed: 2026-12-29
 ---
 
 # Collecting energy data for an SME sustainability report

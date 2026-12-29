@@ -167,7 +167,7 @@ def test_grounding_takes_away_the_sources_with_the_facts():
 def test_every_key_fact_can_be_found_or_computed_from_the_corpus():
     text = answer_eval._normal(" ".join(p.read_text() for p in CORPUS.glob("*.md")))
     computed = {"15.25", "250", "245 mwh", "78,5"}  # results of arithmetic, not quoted in the notes as such
-    dutch = {"niet verplicht", "option a", "divided", "may not"}
+    dutch = {"niet verplicht", "option a", "divided", "may not", "per werknemer"}
     for item in answer_eval.load():
         for alternatives in item.get("facts", []):
             known = any(answer_eval._normal(a) in text for a in alternatives)

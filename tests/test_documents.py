@@ -101,7 +101,7 @@ def test_dutch_questions_mirror_the_english_ones():
     questions = load_questions()
     dutch = [q for q in questions if q.get("lang") == "nl"]
     english = [q for q in questions if q.get("lang", "en") == "en"]
-    assert (len(english), len(dutch)) == (30, 31)
+    assert (len(english), len(dutch)) == (33, 34)
     assert len({q["question"] for q in questions}) == len(questions)
 
 
@@ -115,5 +115,5 @@ def test_model_comparison_table():
         embed_query = _inner.embed_query
 
     table = comparison_markdown(compare_models(chunks, [Semantic(), Semantic()]))
-    assert table.count("| none |") == 2 and "test/model | 31 Dutch | hybrid" in table
+    assert table.count("| none |") == 2 and "test/model | 34 Dutch | hybrid" in table
     assert prefixes("intfloat/multilingual-e5-small") == ("query: ", "passage: ") and prefixes("BAAI/bge-small-en-v1.5") == ("", "")

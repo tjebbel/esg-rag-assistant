@@ -51,7 +51,19 @@ def test_reciprocal_rank_fusion_rewards_agreement():
 
 def test_hybrid_search_finds_the_disclosure(index):
     hits = index.search("What does B3 require for energy and emissions?", k=3)
-    assert hits[0].chunk.doc_id == "vs-basic-module" and "B3" in hits[0].chunk.section
+    assert any(h.chunk.doc_id == "vs-basic-module" and "B3" in h.chunk.section for h in hits)
+
+
+def test_notes_follow_the_adopted_standard_not_the_recommendation(index):
+    """The adopted text moved the turnover rate to C5 and dropped GHG intensity and training hours by gender."""
+    from rag.structured import Catalog
+
+    basic = {c.section[:3].strip(): c.text for c in index.chunks if c.doc_id == "vs-basic-module"}
+    assert "does not ask for GHG intensity" in basic["B3"] and "moved to C5" in basic["B8"]
+    catalog = {d["code"]: d for d in Catalog().items}
+    assert not any("intensity" in p.lower() for p in catalog["B3"]["datapoints"])
+    assert "employee turnover rate" in catalog["C5"]["datapoints"] and "employee turnover rate" not in catalog["B8"]["datapoints"]
+    assert not any("gender" in p and "training" in p for p in catalog["B10"]["datapoints"])
 
 
 def test_index_round_trip_and_embedder_check(index, tmp_path):

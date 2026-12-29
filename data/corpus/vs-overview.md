@@ -1,7 +1,7 @@
 ---
 title: The EU Voluntary Standard (VS, formerly VSME)
 sources: https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj ; https://eur-lex.europa.eu/eli/reco/2025/1710/oj ; https://www.efrag.org/en/projects/voluntary-reporting-standard-for-smes-vsme/concluded
-reviewed: 2026-12-19
+reviewed: 2026-12-29
 ---
 
 # The EU Voluntary Standard (VS, formerly VSME)
@@ -16,11 +16,11 @@ The Voluntary Standard is the EU's sustainability reporting standard for compani
 - 30 July 2025: the Commission recommended the VSME standard in Commission Recommendation (EU) 2025/1710, as an interim solution while the law changed.
 - 26 February 2026: the Omnibus I Directive (EU) 2026/470 was published. It limited CSRD to the largest companies and introduced a value-chain cap. See the note on CSRD after Omnibus I.
 - 3 July 2026: the Commission adopted Delegated Regulation (EU) 2026/1560, which sets sustainability reporting standards for voluntary use by undertakings protected by the value-chain cap. It is based on the VSME standard of the 2025 Recommendation, keeps its two modules and replaces the Recommendation.
-- 21 September 2026: the delegated regulation was published in the Official Journal of the EU.
+- 21 September 2026: the delegated regulation was published in the Official Journal of the EU. It entered into force on the third day after that. The value-chain cap in it applies to financial years that start on or after 1 January 2027.
 
 ## Who it is for
 
-Companies that are not subject to mandatory CSRD reporting and have up to 1,000 employees on average, called protected undertakings. The standard was designed for small and medium-sized enterprises; the delegated act widens its intended use to companies of up to 1,000 employees. The delegated act also makes a number of datapoints voluntary for micro-undertakings.
+Companies that are not subject to mandatory CSRD reporting and have up to 1,000 employees on average, called protected undertakings. The standard was designed for small and medium-sized enterprises; the delegated act widens its intended use to companies of up to 1,000 employees. The delegated act also marks a number of datapoints as voluntary for companies with 10 employees or fewer.
 
 ## Structure
 
@@ -35,8 +35,8 @@ Many disclosures apply only in specific circumstances, such as pollution figures
 
 ## From VSME to VS
 
-The Commission kept changes to a minimum when it turned the VSME standard into the delegated act, mainly to align it with the revised European Sustainability Reporting Standards (ESRS). Advisers describe refined terminology and a simpler link to the value-chain cap, with the datapoints largely unchanged. The official text in Delegated Regulation (EU) 2026/1560 is the reference for exact wording.
+The Commission kept changes to a minimum when it turned the VSME standard into the delegated act, mainly to align it with the revised European Sustainability Reporting Standards (ESRS). Most datapoints stayed the same, but some moved, changed or disappeared: GHG intensity left B3, and the employee turnover rate moved from B8 to C5. The note on the changes since the VSME recommendation lists them. The official text in Delegated Regulation (EU) 2026/1560 is the reference for exact wording.
 
 ## Why it matters in a value chain
 
-Under the value-chain cap, a company that reports under CSRD may not require a protected undertaking in its value chain to provide information beyond what the Voluntary Standard covers. For an SME, a report under the standard is therefore the natural answer to a sustainability questionnaire from a customer or a bank.
+Under the value-chain cap, a company that reports under CSRD may not require a protected undertaking in its value chain to provide sustainability information beyond the datapoints that Annex II of the Voluntary Standard lists. For an SME, a report under the standard is therefore the natural answer to a sustainability questionnaire from a customer or a bank.

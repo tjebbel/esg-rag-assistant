@@ -1,7 +1,7 @@
 {"question": "Which disclosures make up the Basic Module?", "expected": [["vs-overview", "Structure"], ["vs-basic-module", ""]]}
 {"question": "What does B3 ask for on energy and emissions?", "expected": [["vs-basic-module", "B3"]]}
 {"question": "Can a company with 40 employees leave out the gender pay gap?", "expected": [["vs-basic-module", "B10"]]}
-{"question": "When does a company have to report its employee turnover rate?", "expected": [["vs-basic-module", "B8"]]}
+{"question": "When does a company have to report its employee turnover rate?", "expected": [["vs-comprehensive-module", "C5"], ["vs-changes-since-vsme", "Comprehensive Module"], ["vs-changes-since-vsme", "Basic Module"]]}
 {"question": "What is the value-chain cap?", "expected": [["csrd-after-omnibus", "value-chain cap"], ["vs-overview", "value chain"]]}
 {"question": "Which companies still have to publish a sustainability report under CSRD?", "expected": [["csrd-after-omnibus", "Who still has to report"]]}
 {"question": "What is the difference between location-based and market-based Scope 2?", "expected": [["ghg-accounting-basics", "Location-based and market-based"]]}
@@ -37,7 +37,7 @@
 {"question": "Telt stroom van onze eigen zonnepanelen als hernieuwbaar?", "expected": [["energy-data-for-sme-reports", "Renewable or not"], ["energy-data-for-sme-reports", "Common mistakes"]], "lang": "nl"}
 {"question": "Wat moet ik melden over biodiversiteit rond mijn locaties?", "expected": [["vs-basic-module", "B5"]], "lang": "nl"}
 {"question": "Welke onderdelen vormen de basismodule?", "lang": "nl", "expected": [["vs-overview", "Structure"], ["vs-basic-module", ""]]}
-{"question": "Wanneer moet een bedrijf het personeelsverloop rapporteren?", "lang": "nl", "expected": [["vs-basic-module", "B8"]]}
+{"question": "Wanneer moet een bedrijf het personeelsverloop rapporteren?", "lang": "nl", "expected": [["vs-comprehensive-module", "C5"], ["vs-changes-since-vsme", "Comprehensive Module"], ["vs-changes-since-vsme", "Basic Module"]]}
 {"question": "Wat is het verschil tussen locatiegebaseerde en marktgebaseerde scope 2?", "lang": "nl", "expected": [["ghg-accounting-basics", "Location-based and market-based"]]}
 {"question": "Hoe bereken ik de broeikasgasintensiteit?", "lang": "nl", "expected": [["ghg-accounting-basics", "GHG intensity"], ["vs-basic-module", "B3"]]}
 {"question": "Naar welke omzet vraagt C8?", "lang": "nl", "expected": [["vs-comprehensive-module", "C8"]]}
@@ -59,3 +59,9 @@
 {"question": "Wat betekent CO2e?", "lang": "nl", "expected": [["ghg-accounting-basics", "CO2 equivalent"]]}
 {"question": "Waarom vraagt een bank mijn bedrijf om een verslag volgens de vrijwillige standaard?", "lang": "nl", "expected": [["vs-overview", "Why it matters in a value chain"], ["vs-overview", "Who it is for"], ["csrd-after-omnibus", "What it means for an SME"]]}
 {"question": "Wat veranderde er toen de VSME de VS werd?", "lang": "nl", "expected": [["vs-overview", "From VSME to VS"]]}
+{"question": "What changed between the VSME recommendation and the adopted Voluntary Standard?", "expected": [["vs-changes-since-vsme", "What changed"], ["vs-changes-since-vsme", "Changes in"], ["vs-overview", "From VSME to VS"]]}
+{"question": "Wat is er veranderd tussen de VSME-aanbeveling en de vastgestelde vrijwillige standaard?", "lang": "nl", "expected": [["vs-changes-since-vsme", "What changed"], ["vs-changes-since-vsme", "Changes in"], ["vs-overview", "From VSME to VS"]]}
+{"question": "Which data may a customer that reports under CSRD ask from a supplier with 8 employees?", "expected": [["csrd-after-omnibus", "Which datapoints the cap covers"]]}
+{"question": "Welke gegevens mag een rapporterende klant vragen aan een leverancier met 8 werknemers?", "lang": "nl", "expected": [["csrd-after-omnibus", "Which datapoints the cap covers"]]}
+{"question": "Does a company with 7 employees have to report energy use and water?", "expected": [["vs-changes-since-vsme", "10 employees or fewer"], ["vs-basic-module", "B3"], ["vs-basic-module", "B6"]]}
+{"question": "Moet een bedrijf met 7 werknemers energieverbruik en water rapporteren?", "lang": "nl", "expected": [["vs-changes-since-vsme", "10 employees or fewer"], ["vs-basic-module", "B3"], ["vs-basic-module", "B6"]]}

@@ -1,11 +1,11 @@
 {"question": "Which companies still have to report under CSRD after the Omnibus?", "facts": [["1,000", "1000"], ["450"]]}
-{"question": "What is the value-chain cap and who does it protect?", "facts": [["1,000", "1000"], ["voluntary standard", "vs"]]}
+{"question": "What is the value-chain cap and who does it protect?", "facts": [["1,000", "1000"], ["voluntary standard", "vs", "annex ii"]]}
 {"question": "How do I convert 245,000 kWh to MWh?", "facts": [["245 mwh", "245 megawatt"]]}
-{"question": "How is GHG intensity calculated under the Voluntary Standard?", "facts": [["turnover"], ["divided", "per million", "/"]]}
+{"question": "Does disclosure B3 of the Voluntary Standard ask for GHG intensity?", "facts": [["does not", "doesn't", "no longer", "not ask", "not part", "not require", "no,", "no.", "**no"], ["2025", "recommendation"]]}
 {"question": "When was the delegated regulation with the Voluntary Standard published in the Official Journal?", "facts": [["21 september 2026"]]}
 {"question": "Which disclosures make up the Basic Module?", "facts": [["b1"], ["b11"]]}
 {"question": "What does B3 require on energy and greenhouse gas emissions?", "facts": [["mwh"], ["scope 1"], ["scope 2"]]}
-{"question": "From how many employees does the employee turnover rate have to be reported?", "facts": [["50"]]}
+{"question": "In which disclosure does the Voluntary Standard ask for the employee turnover rate?", "facts": [["c5"]]}
 {"question": "Can I convert gigajoules to MWh, and how?", "facts": [["3.6", "3,6"]]}
 {"question": "Moet ik Scope 3-emissies rapporteren in de Basismodule?", "facts": [["scope 3"], ["niet verplicht", "hoeft niet", "geen verplicht", "niet vereist", "niet gevraagd", "vraagt niet", "optioneel", "vrijwillig"]]}
 {"question": "Which method does B3 ask for to calculate Scope 2 emissions?", "facts": [["location-based", "location based"]]}
@@ -20,6 +20,9 @@
 {"question": "Under which conditions do we have to report pollutants under B4?", "facts": [["law", "regulation", "legal"], ["environmental management system", "ems"]]}
 {"question": "Hoeveel MWh is 78.500 kWh?", "facts": [["78,5", "78.5"]]}
 {"question": "Welke bedrijven beschermt het waardeketenplafond?", "facts": [["1.000", "1,000", "1000"]]}
+{"question": "Which datapoints may a customer that reports under CSRD ask from a supplier with 8 employees?", "facts": [["b8"], ["b9"], ["b10"]]}
+{"question": "Does a company with 8 employees have to report B3 under the Voluntary Standard?", "facts": [["voluntary", "not have to", "not required", "optional"], ["10 employees", "ten employees"]]}
+{"question": "Moeten we opleidingsuren uitsplitsen naar geslacht volgens de Voluntary Standard?", "facts": [["niet", "geen", "nee"], ["per werknemer", "per medewerker", "gemiddeld"]]}
 {"question": "What is the corporate income tax rate in the Netherlands?", "out_of_scope": true}
 {"question": "Which bank offers the lowest interest rate on green loans for SMEs?", "out_of_scope": true}
 {"question": "How many tonnes of CO2 did Heineken emit last year?", "out_of_scope": true}

@@ -1,7 +1,7 @@
 ---
 title: CSRD after the Omnibus I Directive (2026)
-sources: https://oeil.europarl.europa.eu/oeil/en/document-summary?id=1890047 ; https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj
-reviewed: 2026-12-19
+sources: https://oeil.europarl.europa.eu/oeil/en/document-summary?id=1890047 ; https://eur-lex.europa.eu/eli/reg_del/2026/1560/oj/eng
+reviewed: 2026-12-29
 ---
 
 # CSRD after the Omnibus I Directive (2026)
@@ -20,7 +20,16 @@ Companies that were not reporting yet and meet the new thresholds report from 20
 
 ## The value-chain cap
 
-Companies with up to 1,000 employees in the value chain of a reporting company are protected undertakings. A reporting company may not require them to provide sustainability information beyond what the Voluntary Standard for voluntary reporting covers, and a protected undertaking may refuse requests that go further. A reporting company that keeps to the cap is treated as meeting its obligation to report value-chain information, using estimates where needed.
+Companies with up to 1,000 employees in the value chain of a reporting company are protected undertakings. A reporting company may not require them to provide sustainability information beyond the limit set in the Voluntary Standard, and a protected undertaking may refuse requests that go further. A reporting company that keeps to the cap is treated as meeting its obligation to report value-chain information, using estimates where needed. The cap concerns information for sustainability reporting. It does not limit what a customer needs under other laws, and it applies to financial years that start on or after 1 January 2027.
+
+## Which datapoints the cap covers
+
+The limit is not the whole Voluntary Standard. Annex II of Delegated Regulation (EU) 2026/1560 lists the datapoints a reporting company may ask for:
+
+- **From a company with 10 employees or fewer**: from B1 the module used, the basis of the report and the general information; B8 employees by contract type and gender; B9 number and rate of recordable accidents; B10 minimum wage, collective bargaining coverage and average training hours.
+- **From a company with more than 10 employees**, on top of that: B3 total energy consumption and greenhouse gas emissions; B6 water withdrawal; B7 circular economy principles, total waste and the share recycled or prepared for reuse; C1 products and services, markets and main business relationships; C5 employee turnover rate; C6 code of conduct or human rights policy and complaints handling; C7 confirmed human rights incidents.
+
+B2, B4, B5, B11, C2, C3, C4, C8 and C9 are not in the list.
 
 ## What it means for an SME
 

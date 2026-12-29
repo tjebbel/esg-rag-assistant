@@ -33,12 +33,17 @@ def _normalise(matrix: np.ndarray) -> np.ndarray:
 
 
 # Models outside fastembed's own list: (Hugging Face repository, ONNX file, dimensions, download in GB).
-_CUSTOM = {"intfloat/multilingual-e5-small": ("Xenova/multilingual-e5-small", "onnx/model_quantized.onnx", 384, 0.12)}
+# "@int8" and "@fp16" are smaller files of the same model.
+_CUSTOM = {
+    "intfloat/multilingual-e5-small": ("Xenova/multilingual-e5-small", "onnx/model.onnx", 384, 0.47),
+    "intfloat/multilingual-e5-small@fp16": ("Xenova/multilingual-e5-small", "onnx/model_fp16.onnx", 384, 0.24),
+    "intfloat/multilingual-e5-small@int8": ("Xenova/multilingual-e5-small", "onnx/model_quantized.onnx", 384, 0.12),
+}
 
 
 def prefixes(model: str) -> tuple[str, str]:
     """(query prefix, passage prefix). The E5 family is trained with them and loses accuracy without."""
-    return ("query: ", "passage: ") if "e5" in model.lower().split("/")[-1].split("-") else ("", "")
+    return ("query: ", "passage: ") if "e5" in model.lower().split("/")[-1].split("@")[0].split("-") else ("", "")
 
 
 class FastEmbedEmbedder:

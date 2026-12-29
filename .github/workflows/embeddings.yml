@@ -5,7 +5,7 @@ name: embedding models
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, embedding-precision]
     paths:
       - rag/embeddings.py
       - rag/index.py
@@ -19,6 +19,9 @@ permissions:
 
 jobs:
   compare:
+    strategy:
+      matrix:
+        machine: [1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,7 +31,9 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e .
+      - run: lscpu | grep -E "Model name|Flags" | sed -E "s/.*(Model name.*)/\1/; s/Flags.*(avx512_vnni|avx_vnni).*/\1/; s/Flags.*/no vnni/"
       - run: >-
           python -m rag eval --models
-          BAAI/bge-small-en-v1.5,sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2,intfloat/multilingual-e5-small,intfloat/multilingual-e5-large
+          intfloat/multilingual-e5-small,intfloat/multilingual-e5-small@fp16,intfloat/multilingual-e5-small@int8,sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
           | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: EMBEDDING_MODEL=intfloat/multilingual-e5-small@int8 python -m rag eval --ablation

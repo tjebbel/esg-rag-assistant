@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import dataclass
+from bisect import bisect_right
+from dataclasses import dataclass, field
 from pathlib import Path
 
 SUPPORTED = (".md", ".txt", ".pdf", ".html", ".htm")
@@ -16,6 +17,7 @@ class Document:
     text: str
     source: str  # URL(s) or file name
     path: str
+    page_starts: list[int] = field(default_factory=list)  # PDFs: where each page begins, in characters without whitespace
 
 
 @dataclass
@@ -27,10 +29,16 @@ class Chunk:
     text: str
     source: str
     context: str = ""  # optional LLM-written sentence that situates the chunk in its document
+    page: int | None = None  # PDFs: the page the chunk starts on
 
     @property
     def heading(self) -> str:
         return f"{self.title} > {self.section}" if self.section else self.title
+
+    @property
+    def place(self) -> str:
+        """The section shown with a citation, with the page for a PDF: 'Water > p. 12'."""
+        return " > ".join(part for part in (self.section, f"p. {self.page}" if self.page else "") if part)
 
     @property
     def embed_text(self) -> str:
@@ -69,11 +77,17 @@ def parse_front_matter(text: str) -> tuple[dict[str, str], str]:
 
 def load_document(path: Path) -> Document:
     suffix = path.suffix.lower()
+    page_starts: list[int] = []
     if suffix == ".pdf":
         from pypdf import PdfReader
 
         reader = PdfReader(str(path))
-        text = "\n\n".join(page.extract_text() or "" for page in reader.pages)
+        pages = [page.extract_text() or "" for page in reader.pages]
+        position = 0
+        for page in pages:
+            page_starts.append(position)
+            position += len(_compact(page))
+        text = "\n\n".join(pages)
         meta = {"title": (reader.metadata.title if reader.metadata and reader.metadata.title else "")}
     elif suffix in (".html", ".htm"):
         from bs4 import BeautifulSoup
@@ -88,17 +102,50 @@ def load_document(path: Path) -> Document:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     title = meta.get("title") or _first_heading(text) or path.stem.replace("-", " ").replace("_", " ")
-    return Document(id=path.stem, title=title, text=text, source=meta.get("sources") or path.name, path=str(path))
+    return Document(id=path.stem, title=title, text=text, source=meta.get("sources") or path.name, path=str(path), page_starts=page_starts)
 
 
-def load_folder(*folders: Path) -> list[Document]:
-    documents = []
+def _compact(text: str) -> str:
+    return re.sub(r"\s+", "", text)
+
+
+def load_folder(*folders: Path, problems: list[str] | None = None) -> list[Document]:
+    """Load every supported file. A file that cannot be read is skipped and named in `problems`.
+
+    Ids come from file names. When two files share one (report.md and report.pdf), the later ones get
+    their extension or folder added, because chunk ids must be unique: citations look chunks up by id.
+    """
+    documents: list[Document] = []
+    seen: set[str] = set()
     for folder in folders:
-        if folder.exists():
-            for path in sorted(folder.rglob("*")):
-                if path.suffix.lower() in SUPPORTED and path.is_file():
-                    documents.append(load_document(path))
+        if not folder.exists():
+            continue
+        for path in sorted(folder.rglob("*")):
+            if path.suffix.lower() not in SUPPORTED or not path.is_file():
+                continue
+            try:
+                document = load_document(path)
+            except Exception as exc:  # a damaged or encrypted file must not take the other documents down
+                _note(problems, f"{path.name}: could not be read ({type(exc).__name__})")
+                continue
+            if not document.text:
+                _note(problems, f"{path.name}: no text found" + (" (a scan needs OCR first)" if path.suffix.lower() == ".pdf" else ""))
+                continue
+            base, number = document.id, 2
+            for candidate in (base, f"{base}-{path.suffix[1:].lower()}", f"{path.parent.name}-{base}"):
+                if candidate not in seen:
+                    document.id = candidate
+                    break
+            while document.id in seen:
+                document.id, number = f"{base}-{number}", number + 1
+            seen.add(document.id)
+            documents.append(document)
     return documents
+
+
+def _note(problems: list[str] | None, message: str) -> None:
+    if problems is not None:
+        problems.append(message)
 
 
 def fingerprint(*folders: Path) -> str:
@@ -146,14 +193,27 @@ def _sections(doc: Document) -> list[tuple[str, str]]:
     return [(heading, "\n".join(lines).strip()) for heading, lines in sections if "\n".join(lines).strip()]
 
 
+def _units(text: str, size: int) -> list[str]:
+    """Paragraphs and sentences; anything longer than `size` (a table, a list without full stops) is cut at a space."""
+    units = []
+    for unit in re.split(r"(?<=\n)\n|(?<=[.!?])\s+", text):
+        unit = (unit or "").strip()
+        while len(unit) > size:
+            cut = max(unit.rfind(" ", size // 2, size), unit.rfind("\n", size // 2, size))
+            cut = cut if cut > 0 else size
+            units.append(unit[:cut].strip())
+            unit = unit[cut:].strip()
+        if unit:
+            units.append(unit)
+    return units
+
+
 def _windows(text: str, size: int, overlap: int) -> list[str]:
     """Cut text into pieces of about `size` characters at paragraph or sentence ends."""
     if len(text) <= size:
         return [text]
-    units = [u for u in re.split(r"(?<=\n)\n|(?<=[.!?])\s+", text) if u and u.strip()]
     pieces, current = [], ""
-    for unit in units:
-        unit = unit.strip()
+    for unit in _units(text, size):
         if current and len(current) + len(unit) + 1 > size:
             pieces.append(current.strip())
             current = current[-overlap:].split(" ", 1)[-1] if overlap else ""
@@ -165,7 +225,13 @@ def _windows(text: str, size: int, overlap: int) -> list[str]:
 
 def chunk_document(doc: Document, size: int = 900, overlap: int = 150) -> list[Chunk]:
     chunks = []
+    compact, position = (_compact(doc.text), 0) if doc.page_starts else ("", 0)
     for heading, body in _sections(doc):
         for piece in _windows(body, size, overlap):
-            chunks.append(Chunk(f"{doc.id}#{len(chunks)}", doc.id, doc.title, heading, piece, doc.source))
+            page = None
+            if doc.page_starts:  # find the piece in the text without whitespace, from where the last one was
+                found = compact.find(_compact(piece)[:80], position)
+                position = found if found >= 0 else position
+                page = bisect_right(doc.page_starts, position)
+            chunks.append(Chunk(f"{doc.id}#{len(chunks)}", doc.id, doc.title, heading, piece, doc.source, page=page))
     return chunks

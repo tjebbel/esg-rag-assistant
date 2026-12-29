@@ -36,3 +36,26 @@
 {"question": "Wat is het waardeketenplafond?", "expected": [["csrd-after-omnibus", "value-chain cap"], ["vs-overview", "value chain"]], "lang": "nl"}
 {"question": "Telt stroom van onze eigen zonnepanelen als hernieuwbaar?", "expected": [["energy-data-for-sme-reports", "Renewable or not"], ["energy-data-for-sme-reports", "Common mistakes"]], "lang": "nl"}
 {"question": "Wat moet ik melden over biodiversiteit rond mijn locaties?", "expected": [["vs-basic-module", "B5"]], "lang": "nl"}
+{"question": "Welke onderdelen vormen de basismodule?", "lang": "nl", "expected": [["vs-overview", "Structure"], ["vs-basic-module", ""]]}
+{"question": "Wanneer moet een bedrijf het personeelsverloop rapporteren?", "lang": "nl", "expected": [["vs-basic-module", "B8"]]}
+{"question": "Wat is het verschil tussen locatiegebaseerde en marktgebaseerde scope 2?", "lang": "nl", "expected": [["ghg-accounting-basics", "Location-based and market-based"]]}
+{"question": "Hoe bereken ik de broeikasgasintensiteit?", "lang": "nl", "expected": [["ghg-accounting-basics", "GHG intensity"], ["vs-basic-module", "B3"]]}
+{"question": "Naar welke omzet vraagt C8?", "lang": "nl", "expected": [["vs-comprehensive-module", "C8"]]}
+{"question": "Heeft mijn bedrijf een klimaattransitieplan nodig?", "lang": "nl", "expected": [["vs-comprehensive-module", "C3"]]}
+{"question": "Wat zijn de rapportageopties A en B?", "lang": "nl", "expected": [["vs-overview", "Structure"], ["vs-basic-module", "B1"]]}
+{"question": "Wanneer is de vrijwillige standaard als gedelegeerde verordening vastgesteld?", "lang": "nl", "expected": [["vs-overview", "How it came about"]]}
+{"question": "Welke mensenrechten moet een gedragscode volgens C6 behandelen?", "lang": "nl", "expected": [["vs-comprehensive-module", "C6"]]}
+{"question": "Wat valt er onder scope 1?", "lang": "nl", "expected": [["ghg-accounting-basics", "The three scopes"]]}
+{"question": "Welke algemene bedrijfsgegevens komen er in het verslag?", "lang": "nl", "expected": [["vs-basic-module", "B1"]]}
+{"question": "Moeten we melden hoeveel water we gebruiken?", "lang": "nl", "expected": [["vs-basic-module", "B6"]]}
+{"question": "Welke afvalcijfers wil de basismodule zien?", "lang": "nl", "expected": [["vs-basic-module", "B7"]]}
+{"question": "Welke veiligheidscijfers over het personeel moeten in het verslag?", "lang": "nl", "expected": [["vs-basic-module", "B9"]]}
+{"question": "Moet ik boetes voor omkoping melden als die er niet waren?", "lang": "nl", "expected": [["vs-basic-module", "B11"]]}
+{"question": "Wat zegt de standaard over het rapporteren van vervuiling?", "lang": "nl", "expected": [["vs-basic-module", "B4"]]}
+{"question": "Is er een onderdeel over vrouwen in het bestuur?", "lang": "nl", "expected": [["vs-comprehensive-module", "C9"]]}
+{"question": "Wat moet een bedrijf vertellen over klimaatrisico's?", "lang": "nl", "expected": [["vs-comprehensive-module", "C4"]]}
+{"question": "Waar vind ik mijn gas- en stroomverbruik?", "lang": "nl", "expected": [["energy-data-for-sme-reports", "Where the numbers come from"]]}
+{"question": "Welke fouten maken kleine bedrijven bij het verzamelen van energiegegevens?", "lang": "nl", "expected": [["energy-data-for-sme-reports", "Common mistakes"]]}
+{"question": "Wat betekent CO2e?", "lang": "nl", "expected": [["ghg-accounting-basics", "CO2 equivalent"]]}
+{"question": "Waarom vraagt een bank mijn bedrijf om een verslag volgens de vrijwillige standaard?", "lang": "nl", "expected": [["vs-overview", "Why it matters in a value chain"], ["vs-overview", "Who it is for"], ["csrd-after-omnibus", "What it means for an SME"]]}
+{"question": "Wat veranderde er toen de VSME de VS werd?", "lang": "nl", "expected": [["vs-overview", "From VSME to VS"]]}

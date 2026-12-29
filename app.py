@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 from rag.agent import Answer, KnowledgeAssistant
 from rag.cli import build_assistant
-from rag.kb import UPLOADS, documents_overview, load_or_build
+from rag.kb import documents_overview, load_or_build, save_upload
 from rag.llm import LLMConfigError
 
 load_dotenv()
@@ -53,11 +53,13 @@ with st.sidebar:
     for _, title, n in overview:
         st.markdown(f"- {title} ({n})")
 
+    for problem in index.problems:
+        st.warning(problem)
+
     uploads = st.file_uploader("Add documents", type=["pdf", "md", "txt", "html"], accept_multiple_files=True)
     if uploads and st.button("Add to knowledge base"):
-        UPLOADS.mkdir(parents=True, exist_ok=True)
         for upload in uploads:
-            (UPLOADS / upload.name).write_bytes(upload.getvalue())
+            save_upload(upload.name, upload.getvalue())
         shared_index.clear()
         start_session()
         st.rerun()

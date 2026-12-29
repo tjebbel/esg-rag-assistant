@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -20,12 +21,16 @@ from .embeddings import Embedder
 
 _STOPWORDS = set(
     "a an and are as at be by for from has have how i in is it its of on or that the this to was what when "
-    "which who will with does do can should my our we you your their they there than then them about into".split()
+    "which who will with does do can should my our we you your their they there than then them about into "
+    "de het een en van op voor met zijn dat die er te als aan ook bij om door naar uit wat welke hoe waar wie wanneer "
+    "mijn ons onze je jij u uw wij moet moeten kan kunnen heeft hebben wordt worden niet".split()
 )
 
 
 def tokenize(text: str) -> list[str]:
-    tokens = re.findall(r"[a-z0-9]+(?:[.\-][a-z0-9]+)*", text.lower())
+    """Lower-case words, codes and numbers. Accents are dropped, so "coëfficiënt" stays one word and CO₂ becomes co2."""
+    plain = "".join(ch for ch in unicodedata.normalize("NFKD", text) if not unicodedata.combining(ch))
+    tokens = re.findall(r"[a-z0-9]+(?:[.\-][a-z0-9]+)*", plain.lower())
     return [t for t in tokens if t not in _STOPWORDS and (len(t) > 1 or t.isdigit())]
 
 
@@ -86,6 +91,7 @@ class HybridIndex:
         self.embedder = embedder
         self.fingerprint = fingerprint
         self.headers, self.context = headers, context
+        self.problems: list[str] = []  # files that could not be read, for the app to show
         self.bm25 = BM25([tokenize(c.index_text(headers, context)) for c in chunks])
         self._by_id = {c.id: c for c in chunks}
 
@@ -105,7 +111,7 @@ class HybridIndex:
         with open(folder / "chunks.jsonl", "w") as fh:
             for chunk in self.chunks:
                 fh.write(json.dumps(asdict(chunk)) + "\n")
-        meta = {"embedder": self.embedder.name, "fingerprint": self.fingerprint, "headers": self.headers, "context": self.context}
+        meta = {"embedder": self.embedder.name, "fingerprint": self.fingerprint, "headers": self.headers, "context": self.context, "problems": self.problems}
         (folder / "meta.json").write_text(json.dumps(meta))
 
     @classmethod
@@ -115,7 +121,9 @@ class HybridIndex:
             raise IndexMismatch(f"Index was built with {meta['embedder']}, not {embedder.name}.")
         with open(folder / "chunks.jsonl") as fh:
             chunks = [Chunk(**json.loads(line)) for line in fh]
-        return cls(chunks, np.load(folder / "vectors.npy"), embedder, meta.get("fingerprint", ""), meta.get("headers", True), meta.get("context", True))
+        index = cls(chunks, np.load(folder / "vectors.npy"), embedder, meta.get("fingerprint", ""), meta.get("headers", True), meta.get("context", True))
+        index.problems = meta.get("problems", [])
+        return index
 
     # ------------------------------------------------------------------ search
 

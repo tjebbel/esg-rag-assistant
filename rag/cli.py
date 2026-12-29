@@ -17,8 +17,9 @@ from .agent import KnowledgeAssistant
 from .context import CrossEncoderReranker
 from .contextualize import contextualize
 from .documents import chunk_document, load_folder
-from .evaluate import ablation, ablation_markdown, evaluate, format_report, load_questions
-from .kb import CONTEXTS, FOLDERS, ROOT, documents_overview, load_or_build
+from .embeddings import FastEmbedEmbedder
+from .evaluate import ablation, ablation_markdown, compare_models, comparison_markdown, evaluate, format_report, load_questions
+from .kb import CONTEXTS, CORPUS, FOLDERS, ROOT, documents_overview, load_or_build
 from .llm import LLMConfigError, get_llm
 from .structured import TavilySearch
 
@@ -42,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     evaluation = commands.add_parser("eval", help="Retrieval hit rate per search mode (no LLM needed)")
     evaluation.add_argument("-k", type=int, default=5)
     evaluation.add_argument("--ablation", action="store_true", help="Compare index text variants per language")
+    evaluation.add_argument("--models", help="Compare embedding models, comma separated (downloads each one)")
     evaluation.add_argument("--answers", action="store_true", help="Answer-level evaluation (needs an LLM)")
     evaluation.add_argument("--no-revision", action="store_true", help="With --answers: check citations but keep the first answer")
     evaluation.add_argument("--grounding", action="store_true", help="With --answers: ask again without the sources that hold the key facts")
@@ -58,6 +60,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "eval" and not args.answers:
         questions = load_questions()
+        if args.models:
+            chunks = [chunk for doc in load_folder(CORPUS) for chunk in chunk_document(doc)]
+            embedders = (FastEmbedEmbedder(name.strip()) for name in args.models.split(","))
+            report = comparison_markdown(compare_models(chunks, embedders, questions, args.k), args.k)
+            if args.write:
+                (EVAL_DIR / "embedding_models.md").write_text(f"# Embedding models compared\n\n{report}\n")
+            print(report)
+            return 0
         index = load_or_build()
         if args.ablation:
             report = ablation_markdown(ablation(index.chunks, index.embedder, questions, args.k), index.embedder.name, args.k)

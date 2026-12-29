@@ -66,8 +66,8 @@ def calculate(expression: str) -> float:
             return node.value
         if isinstance(node, ast.BinOp) and type(node.op) in _OPERATORS:
             left, right = walk(node.left), walk(node.right)
-            if isinstance(node.op, ast.Pow) and abs(right) > 100:
-                raise ValueError("Exponent too large.")
+            if isinstance(node.op, ast.Pow) and (abs(right) > 100 or abs(left) > 1e6):
+                raise ValueError("That power is too large.")  # ((9**99)**99)**99 would keep the machine busy for hours
             return _OPERATORS[type(node.op)](left, right)
         if isinstance(node, ast.UnaryOp) and type(node.op) in _OPERATORS:
             return _OPERATORS[type(node.op)](walk(node.operand))
@@ -75,6 +75,8 @@ def calculate(expression: str) -> float:
             return _FUNCTIONS[node.func.id](*[walk(a) for a in node.args])
         raise ValueError(f"Not allowed in a calculation: {ast.dump(node)[:60]}")
 
+    if len(expression) > 300:
+        raise ValueError("The expression is too long.")
     cleaned = re.sub(r"(?<=\d),(?=\d{3}\b)", "", expression)  # 61,041 -> 61041
     cleaned = re.sub(r"(?<=[\d)])\s*[x×]\s*(?=[\d(])", "*", cleaned)  # 3 x 4 -> 3*4
     return walk(ast.parse(cleaned, mode="eval"))

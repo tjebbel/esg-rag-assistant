@@ -12,6 +12,8 @@ the sources cannot answer, where the right behaviour is to say so. See answer_ev
 from __future__ import annotations
 
 import json
+import time
+from collections.abc import Iterable
 from pathlib import Path
 
 from .documents import Chunk
@@ -83,14 +85,45 @@ def format_report(report: dict[str, dict[str, float]], n: int) -> str:
     return "\n".join(lines)
 
 
+def compare_models(chunks: list[Chunk], embedders: Iterable[Embedder], questions: list[dict] | None = None, k: int = 5) -> list[dict]:
+    """The same index and questions under different embedding models: which one, and dense or hybrid?"""
+    questions = questions or load_questions()
+    rows = []
+    for embedder in embedders:
+        started = time.perf_counter()
+        index = HybridIndex.build(chunks, embedder)
+        seconds = time.perf_counter() - started
+        for language in sorted({q.get("lang", "en") for q in questions}):
+            items = [q for q in questions if q.get("lang", "en") == language]
+            for mode, scores in evaluate(index, items, k).items():
+                rows.append({"model": embedder.name, "language": language, "mode": mode, "questions": len(items), "seconds": seconds, **scores})
+    return rows
+
+
+def comparison_markdown(rows: list[dict], k: int = 5) -> str:
+    lines = [f"| Embedding model | Questions | Mode | hit@{k} | MRR | Indexing (s) |", "|---|---|---|---|---|---|"]
+    seen = set()
+    for row in rows:
+        keyword = row["mode"] == "keyword"
+        if keyword and ("keyword", row["language"]) in seen:
+            continue  # keyword search does not use the model
+        seen.add((row["mode"], row["language"]))
+        model, seconds = ("none", "") if keyword else (row["model"].removeprefix("fastembed:"), f"{row['seconds']:.1f}")
+        lines.append(f"| {model} | {row['questions']} {_language(row['language'])} | {row['mode']} | {row[f'hit@{k}']:.2f} | {row['mrr']:.2f} | {seconds} |")
+    return "\n".join(lines)
+
+
+def _language(code: str) -> str:
+    return {"en": "English", "nl": "Dutch"}.get(code, code)
+
+
 def ablation_markdown(rows: list[dict], embedder_name: str, k: int = 5) -> str:
     lines = [
         "| Index text | Questions | Mode | " + f"hit@{k} | MRR |",
         "|---|---|---|---|---|",
     ]
     for row in rows:
-        label = "English" if row["language"] == "en" else "Dutch" if row["language"] == "nl" else row["language"]
-        lines.append(f"| {row['variant']} | {row['questions']} {label} | {row['mode']} | {row[f'hit@{k}']:.2f} | {row['mrr']:.2f} |")
+        lines.append(f"| {row['variant']} | {row['questions']} {_language(row['language'])} | {row['mode']} | {row[f'hit@{k}']:.2f} | {row['mrr']:.2f} |")
     lines.append("")
     lines.append(f"Embedder: `{embedder_name}`. Dense and hybrid rows appear only with a semantic embedding model.")
     return "\n".join(lines)

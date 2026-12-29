@@ -31,7 +31,7 @@ SEARCH = Tool(
     parameters={
         "type": "object",
         "properties": {
-            "query": {"type": "string", "description": "What to look for, in the words a standard would use."},
+            "query": {"type": "string", "description": "What to look for, in the words a standard would use and in the language of the documents (the built-in notes are in English)."},
             "k": {"type": "integer", "description": "How many passages (default 6, max 10)."},
         },
         "required": ["query"],
@@ -89,7 +89,7 @@ class ResearchSession:
     def search(self, query: str, k: int = 6) -> str:
         hits = self.index.search(query, k=max(1, min(k, 10)))
         self.context.add_ranking(
-            [Candidate(h.chunk.id, h.chunk.title, h.chunk.section, h.chunk.text, h.chunk.source, "knowledge base") for h in hits]
+            [Candidate(h.chunk.id, h.chunk.title, h.chunk.place, h.chunk.text, h.chunk.source, "knowledge base") for h in hits]
         )
         if not hits:
             return self._log("search_documents", query, "No passages found. Try other words.")

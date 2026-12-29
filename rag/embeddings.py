@@ -15,6 +15,8 @@ from typing import Protocol
 
 import numpy as np
 
+DEFAULT_MODEL = "BAAI/bge-small-en-v1.5"
+
 
 class Embedder(Protocol):
     name: str
@@ -29,18 +31,35 @@ def _normalise(matrix: np.ndarray) -> np.ndarray:
     return matrix / np.where(norms == 0, 1, norms)
 
 
+# Models outside fastembed's own list: (Hugging Face repository, ONNX file, dimensions, download in GB).
+_CUSTOM = {"intfloat/multilingual-e5-small": ("Xenova/multilingual-e5-small", "onnx/model_quantized.onnx", 384, 0.12)}
+
+
+def prefixes(model: str) -> tuple[str, str]:
+    """(query prefix, passage prefix). The E5 family is trained with them and loses accuracy without."""
+    return ("query: ", "passage: ") if "e5" in model.lower().split("/")[-1].split("-") else ("", "")
+
+
 class FastEmbedEmbedder:
-    def __init__(self, model: str = "BAAI/bge-small-en-v1.5"):
+    def __init__(self, model: str = DEFAULT_MODEL):
         from fastembed import TextEmbedding
 
+        if model in _CUSTOM and model not in {m["model"] for m in TextEmbedding.list_supported_models()}:
+            from fastembed.common.model_description import ModelSource, PoolingType
+
+            repository, file, dim, size = _CUSTOM[model]
+            TextEmbedding.add_custom_model(
+                model=model, pooling=PoolingType.MEAN, normalization=True, sources=ModelSource(hf=repository), dim=dim, model_file=file, size_in_gb=size
+            )
         self._model = TextEmbedding(model_name=model)
+        self._query, self._passage = prefixes(model)
         self.name = f"fastembed:{model}"
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:
-        return _normalise(np.array(list(self._model.passage_embed(texts)), dtype=np.float32))
+        return _normalise(np.array(list(self._model.passage_embed([self._passage + t for t in texts])), dtype=np.float32))
 
     def embed_query(self, text: str) -> np.ndarray:
-        return _normalise(np.array(list(self._model.query_embed(text)), dtype=np.float32))[0]
+        return _normalise(np.array(list(self._model.query_embed(self._query + text)), dtype=np.float32))[0]
 
 
 class HashingEmbedder:
@@ -71,7 +90,7 @@ def get_embedder(kind: str | None = None) -> Embedder:
     if kind == "hashing":
         return HashingEmbedder()
     try:
-        return FastEmbedEmbedder(os.environ.get("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5"))
+        return FastEmbedEmbedder(os.environ.get("EMBEDDING_MODEL") or DEFAULT_MODEL)
     except Exception as exc:  # no network on first run, or fastembed missing
         warnings.warn(f"fastembed unavailable ({exc}); falling back to the hashing embedder.", stacklevel=2)
         return HashingEmbedder()

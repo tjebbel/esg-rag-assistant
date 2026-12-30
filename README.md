@@ -17,8 +17,8 @@ The knowledge base covers the EU **Voluntary Standard** for sustainability repor
 | Question | Answer so far |
 |---|---|
 | Does it find the right passage? | In the top five for all 33 English questions and 31 of the 34 Dutch ones |
-| Are the answers right? | A free 7B model stated all key facts in 22 of 25 answers. A frontier model has not been run on the corrected notes yet |
-| Does it say when it does not know? | The 7B model did so for only 2 of 8 questions the notes do not cover: [the weak spot](#the-same-questions-with-a-free-local-model) |
+| Are the answers right? | A free 7B model stated all key facts in 32 of 35 answers. A frontier model has not been run on the corrected notes yet |
+| Does it say when it does not know? | The 7B model did so for 11 of 18 questions the notes do not cover: [the weak spot](#the-same-questions-with-a-free-local-model) |
 | What did the evaluation miss? | Notes that followed the 2025 recommendation instead of the law; [found by reading the source](#measured-answer-quality), not by a score |
 
 ## How it works
@@ -97,19 +97,23 @@ How to read this:
 
 ### The same questions with a free local model
 
-Run on 29 December 2026 with the open model `qwen2.5:7b` through Ollama on a GitHub machine, on the corrected notes and all 33 questions ([`eval/answer_results_local.md`](eval/answer_results_local.md), [workflow](.github/workflows/local-model.yml)):
+Run on 30 December 2026 with the open model `qwen2.5:7b` through Ollama on a GitHub machine, on the corrected notes ([workflow](.github/workflows/local-model.yml)). The main set has 33 questions; the 20 held-out questions were written before the check in the last two columns was measured:
 
-| Metric | qwen2.5:7b |
-|---|---|
-| Fully correct answers (all key facts, no refusal) | 88% (22 of 25) |
-| Says "not in the sources" when it is not | 25% (2 of 8) |
-| Sentences supported by their citations | 64% |
-| Answers revised after the citation check | 61% |
-| Median seconds per question, on a CPU | 107 |
+| Metric | Main (25 + 8) | Held-out (10 + 10) | Main, with coverage check | Held-out, with coverage check |
+|---|---|---|---|---|
+| Fully correct answers | 22 of 25 | 10 of 10 | 21 of 25 | 10 of 10 |
+| Says "not in the sources" when it is not | 5 of 8 | 6 of 10 | 4 of 8 | 6 of 10 |
+| Refuses answerable questions | 0 | 0 | 1 | 0 |
+| Sentences supported by their citations | 64% | 76% | 65% | 65% |
+| Median seconds per question, on a CPU | 97 | 122 | 142 | 157 |
 
-* **It finds the facts and does not know when to stop.** With the right passages in front of it, a 7B model states the key facts in 22 of 25 answers. But for six of the eight questions the notes do not cover, such as a bank's interest rate or Heineken's emissions, it answered anyway. Refusing is the part of this assistant that needs a strong model.
-* **The 64% is the small model judging itself.** The same model wrote the answers and checked the citations, so that row says less than the others; the key-fact and refusal rows are plain text matches and do not depend on a judge.
-* These are different questions and notes than the table above, so the two runs cannot be compared row by row. The frontier model has not been run on the corrected set yet.
+Full tables: [main](eval/answer_results_local.md), [held-out](eval/answer_results_local_held_out.md), [main with check](eval/answer_results_local_coverage.md), [held-out with check](eval/answer_results_local_coverage_held_out.md).
+
+* **It finds the facts and does not always know when to stop.** With the right passages in front of it, a 7B model states the key facts in 32 of 35 answers. But in 7 of the 18 questions the notes do not cover, such as Heineken's emissions, it answered anyway.
+* **An extra check did not help, so it is off.** [`rag/coverage.py`](rag/coverage.py) first asks the model to copy the sentence that states the answer, and code checks that the sentence exists. That was meant to stop answers without a source. It refused 10 of the 18 instead of 11, wrongly refused one good question, and took a third longer or more. A model that cannot tell that a passage misses the point cannot pick the right quote either. `CHECK_COVERAGE=true` switches it on for a stronger model, where it has not been measured.
+* **An earlier version of this table said 2 of 8.** That was the detector's mistake: it did not know phrasings such as "the sources provided do not state". Main was run again on 30 December with the same scores on every other row and the same number of tokens, and the wider detector finds 5 of 8.
+* **The support score is the small model judging itself.** The same model wrote the answers and checked the citations, so that row says less than the others; the key-fact and refusal rows are plain text matches and do not depend on a judge.
+* These are different questions and notes than the table above, so the runs cannot be compared row by row. The frontier model has not been run on the corrected set yet.
 
 ### Contextual retrieval, opt-in and measured
 
@@ -163,7 +167,7 @@ rag index
 
 Ollama reads only 4,096 tokens of a prompt by default and drops the rest without saying so; this app sends more. Start it with a larger window: `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`. The app warns when a prompt was probably cut.
 
-Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-encoder re-ranker, `CHECK_COVERAGE=true` first asks whether the sources state the answer ([`rag/coverage.py`](rag/coverage.py); off by default until it is measured).
+Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-encoder re-ranker, `CHECK_COVERAGE=true` first asks whether the sources state the answer ([`rag/coverage.py`](rag/coverage.py); off by default: it did not help a small model).
 
 ## The knowledge base
 

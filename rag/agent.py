@@ -135,7 +135,7 @@ class KnowledgeAssistant:
         answer_messages = [*history, Message("user", question)]
         text = chat(answer_system, answer_messages)
         if not text:  # say so, and keep it out of the next question
-            answer = Answer(question, NO_ANSWER, sources, [], session.steps, input_tokens=tokens[0], output_tokens=tokens[1])
+            answer = Answer(question, NO_ANSWER, sources, [], session.steps, input_tokens=tokens[0], output_tokens=tokens[1], coverage=covered)
             emit("done", answer)
             return answer
         first_draft, revised = text, False

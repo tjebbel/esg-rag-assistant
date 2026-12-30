@@ -12,6 +12,15 @@ The knowledge base covers the EU **Voluntary Standard** for sustainability repor
 >
 > The assistant searches for the B10 disclosure and the size thresholds, looks up B10 in a structured catalog, assembles the passages into numbered sources, answers with a citation after every sentence, and has a second model call check each sentence against its sources. Unsupported sentences are sent back for one revision; anything still unsupported is flagged in the interface.
 
+**In short**
+
+| Question | Answer so far |
+|---|---|
+| Does it find the right passage? | In the top five for all 33 English questions and 31 of the 34 Dutch ones |
+| Are the answers right? | A free 7B model stated all key facts in 22 of 25 answers. A frontier model has not been run on the corrected notes yet |
+| Does it say when it does not know? | The 7B model did so for only 2 of 8 questions the notes do not cover: [the weak spot](#the-same-questions-with-a-free-local-model) |
+| What did the evaluation miss? | Notes that followed the 2025 recommendation instead of the law; [found by reading the source](#measured-answer-quality), not by a score |
+
 ## How it works
 
 ```mermaid

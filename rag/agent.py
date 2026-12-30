@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from . import coverage
 from .context import ContextBuilder, Reranker, Source, format_sources
 from .index import HybridIndex
 from .llm import LLM, Message
@@ -57,6 +58,7 @@ class Answer:
     first_draft: str = ""
     input_tokens: int = 0
     output_tokens: int = 0
+    coverage: coverage.Coverage | None = None
 
     @property
     def cited_sources(self) -> list[Source]:
@@ -83,6 +85,7 @@ class KnowledgeAssistant:
     verify_answers: bool = True
     revise: bool = True  # False: check the citations but keep the first answer (to measure what revising adds)
     use_judge: bool = True
+    check_coverage: bool = False  # ask first whether the sources state the answer (coverage.py)
     history: list[Message] = field(default_factory=list)
     history_turns: int = 3
 
@@ -121,6 +124,12 @@ class KnowledgeAssistant:
 
         # 3. grounded answer
         answer_system = ANSWER_PROMPT.format(sources=format_sources(sources))
+        covered = coverage.check(question, sources, self.llm, history) if self.check_coverage else None
+        if covered:
+            tokens[0] += covered.tokens
+            emit("coverage", covered)
+            if not covered.stated:
+                answer_system += coverage.HINT
         answer_messages = [*history, Message("user", question)]
         text = chat(answer_system, answer_messages)
         first_draft, revised = text, False
@@ -141,7 +150,7 @@ class KnowledgeAssistant:
                 tokens[0] += used
 
         self.history += [Message("user", question), Message("assistant", _strip_citations(text))]
-        answer = Answer(question, text, sources, claims, session.steps, revised, first_draft if revised else "", tokens[0], tokens[1])
+        answer = Answer(question, text, sources, claims, session.steps, revised, first_draft if revised else "", tokens[0], tokens[1], covered)
         emit("done", answer)
         return answer
 

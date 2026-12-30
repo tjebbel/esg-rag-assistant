@@ -78,6 +78,7 @@ def test_fact_matching_and_refusal_detection():
     assert not answer_eval.fact_present("Published in 2026.", ["21 september 2026"])
     assert answer_eval.refused("The sources do not cover corporate income tax rates.")
     assert answer_eval.refused("Dat staat niet in de bronnen.")
+    assert answer_eval.refused("De bronnen bevatten geen informatie over de boete.") and answer_eval.refused("The sources provided don't state a price.")
     assert not answer_eval.refused("B3 asks for total energy use in MWh [S1].")
     full = "GHG intensity is gross emissions divided by turnover [S2].\n\n- Scope 1 plus Scope 2 [S3].\n\nThe sources do not say whether turnover needs adjusting."
     assert not answer_eval.refused(full)
@@ -167,8 +168,8 @@ def test_grounding_takes_away_the_sources_with_the_facts():
 def test_every_key_fact_can_be_found_or_computed_from_the_corpus():
     text = answer_eval._normal(" ".join(p.read_text() for p in CORPUS.glob("*.md")))
     computed = {"15.25", "250", "245 mwh", "78,5"}  # results of arithmetic, not quoted in the notes as such
-    dutch = {"niet verplicht", "option a", "divided", "may not", "per werknemer"}
-    for item in answer_eval.load():
+    dutch = {"not have to", "vrijwillig", "niet verplicht", "option a", "divided", "may not", "per werknemer"}
+    for item in answer_eval.load() + answer_eval.load(answer_eval.HELD_OUT):
         for alternatives in item.get("facts", []):
             known = any(answer_eval._normal(a) in text for a in alternatives)
             assert known or {a.lower() for a in alternatives} & (computed | dutch), (item["question"], alternatives)

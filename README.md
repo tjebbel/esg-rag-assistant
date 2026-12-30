@@ -154,7 +154,7 @@ rag index
 
 Ollama reads only 4,096 tokens of a prompt by default and drops the rest without saying so; this app sends more. Start it with a larger window: `OLLAMA_CONTEXT_LENGTH=16384 ollama serve`. The app warns when a prompt was probably cut.
 
-Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-encoder re-ranker.
+Optional: `TAVILY_API_KEY` adds live web search, `RERANK=true` adds a cross-encoder re-ranker, `CHECK_COVERAGE=true` first asks whether the sources state the answer ([`rag/coverage.py`](rag/coverage.py); off by default until it is measured).
 
 ## The knowledge base
 
@@ -173,7 +173,7 @@ These are study notes in plain language, checked in December 2026, each listing 
 ## Tests
 
 ```bash
-pytest          # 49 tests, offline, no API key
+pytest          # 54 tests, offline, no API key
 ruff check .
 ```
 

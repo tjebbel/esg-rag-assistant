@@ -30,7 +30,8 @@ def build_assistant(index=None) -> KnowledgeAssistant:
     index = index or load_or_build()
     web = TavilySearch(os.environ["TAVILY_API_KEY"]) if os.environ.get("TAVILY_API_KEY") else None
     reranker = CrossEncoderReranker() if os.environ.get("RERANK", "").lower() in ("1", "true", "yes") else None
-    return KnowledgeAssistant(get_llm(), index, web=web, reranker=reranker)
+    check = os.environ.get("CHECK_COVERAGE", "").lower() in ("1", "true", "yes")
+    return KnowledgeAssistant(get_llm(), index, web=web, reranker=reranker, check_coverage=check)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -46,6 +47,8 @@ def main(argv: list[str] | None = None) -> int:
     evaluation.add_argument("--models", help="Compare embedding models, comma separated (downloads each one)")
     evaluation.add_argument("--answers", action="store_true", help="Answer-level evaluation (needs an LLM)")
     evaluation.add_argument("--no-revision", action="store_true", help="With --answers: check citations but keep the first answer")
+    evaluation.add_argument("--coverage", action="store_true", help="With --answers: first ask whether the sources state the answer")
+    evaluation.add_argument("--set", choices=["main", "held-out"], default="main", help="With --answers: which questions (held-out: written before the coverage check was measured)")
     evaluation.add_argument("--grounding", action="store_true", help="With --answers: ask again without the sources that hold the key facts")
     evaluation.add_argument("--limit", type=int, help="Only the first N answer questions")
     evaluation.add_argument("--write", action="store_true", help="Save the results in eval/")
@@ -107,10 +110,12 @@ def main(argv: list[str] | None = None) -> int:
         def fresh() -> KnowledgeAssistant:
             made = build_assistant(index)
             made.revise = not args.no_revision
+            made.check_coverage = made.check_coverage or args.coverage
             return made
 
-        results = answer_eval.run(fresh, limit=args.limit, progress=lambda line: print(line, file=sys.stderr), grounding=args.grounding)
-        name = "answer_results_no_revision" if args.no_revision else "answer_results"
+        items = answer_eval.load(answer_eval.HELD_OUT) if args.set == "held-out" else None
+        results = answer_eval.run(fresh, items, limit=args.limit, progress=lambda line: print(line, file=sys.stderr), grounding=args.grounding)
+        name = "answer_results" + ("_no_revision" if args.no_revision else "") + ("_coverage" if args.coverage else "") + ("_held_out" if items else "")
         model = f"{type(assistant.llm).__name__} · {assistant.llm.model}"
         print(answer_eval.write(results, model, EVAL_DIR, name) if args.write else answer_eval.to_markdown(results, model))
         return 0

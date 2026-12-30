@@ -56,3 +56,18 @@ def test_follow_up_history_drops_old_citation_labels(index):
     assistant.ask("And Scope 2?")
     research_messages = assistant.llm.calls[0][1]
     assert [m.content for m in research_messages] == ["What is Scope 1?", "Scope 1 is direct.", "And Scope 2?"]
+
+
+def test_an_empty_rewrite_does_not_replace_the_answer(index):
+    judged = answer('[{"n": 1, "supported": false, "note": "the source names a threshold"}]')
+    llm = ScriptedLLM([answer("DONE"), answer("Every company must report the gender pay gap [S1]."), judged, answer("  ")])
+    result = KnowledgeAssistant(llm, index).ask("Do we report the gender pay gap?")
+    assert result.text.startswith("Every company") and not result.revised
+    assert len(result.unsupported) == 1  # the reader still sees which sentence is not supported
+
+
+def test_no_answer_is_said_out_loud_and_not_remembered(index):
+    assistant = KnowledgeAssistant(ScriptedLLM([answer("DONE"), answer("")]), index)
+    result = assistant.ask("What is Scope 1?")
+    assert "no answer" in result.text and result.sources and not result.claims
+    assert assistant.history == []

@@ -43,6 +43,8 @@ REPAIR_PROMPT = """A citation check found sentences in your answer that the sour
 {items}
 Rewrite the whole answer. Correct those sentences using the sources, or remove them. Keep a citation after every factual sentence."""
 
+NO_ANSWER = "The model returned no answer. Please ask again."
+
 Event = Callable[[str, Any], None]
 
 
@@ -123,6 +125,10 @@ class KnowledgeAssistant:
         answer_system = ANSWER_PROMPT.format(sources=format_sources(sources))
         answer_messages = [*history, Message("user", question)]
         text = chat(answer_system, answer_messages)
+        if not text:  # say so, and keep it out of the next question
+            answer = Answer(question, NO_ANSWER, sources, [], session.steps, input_tokens=tokens[0], output_tokens=tokens[1])
+            emit("done", answer)
+            return answer
         first_draft, revised = text, False
 
         # 4. citation check, with one revision round
@@ -135,10 +141,11 @@ class KnowledgeAssistant:
             if unsupported and self.revise:
                 emit("revising", unsupported)
                 items = "\n".join(f"- {c.text} ({c.note})" for c in unsupported)
-                text = chat(answer_system, [*answer_messages, Message("assistant", text), Message("user", REPAIR_PROMPT.format(items=items))])
-                revised = True
-                claims, used = verify(text, sources, self.llm if self.use_judge else None)
-                tokens[0] += used
+                rewritten = chat(answer_system, [*answer_messages, Message("assistant", text), Message("user", REPAIR_PROMPT.format(items=items))])
+                if rewritten:  # an empty rewrite would pass the check; the first answer with its warnings says more
+                    text, revised = rewritten, True
+                    claims, used = verify(text, sources, self.llm if self.use_judge else None)
+                    tokens[0] += used
 
         self.history += [Message("user", question), Message("assistant", _strip_citations(text))]
         answer = Answer(question, text, sources, claims, session.steps, revised, first_draft if revised else "", tokens[0], tokens[1])

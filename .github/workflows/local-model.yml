@@ -15,6 +15,11 @@ jobs:
   evaluate:
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [main, held-out]
+        coverage: ["", "--coverage"]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -29,12 +34,12 @@ jobs:
           OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 OLLAMA_KEEP_ALIVE=-1 nohup ollama serve > ollama.log 2>&1 &
           for i in $(seq 30); do curl -sf http://localhost:11434/api/version && break; sleep 2; done
           ollama pull qwen2.5:7b
-      - run: python -m rag eval --answers --write
+      - run: python -m rag eval --answers --write --set ${{ matrix.set }} ${{ matrix.coverage }}
         env:
           LLM_PROVIDER: ollama
-      - run: cat eval/answer_results.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: git status --porcelain eval; cat $(ls -t eval/answer_results*.md | head -1) | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: results
-          path: eval/answer_results.*
+          name: results-${{ matrix.set }}${{ matrix.coverage }}
+          path: eval/answer_results*

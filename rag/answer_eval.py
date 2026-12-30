@@ -25,11 +25,12 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 ANSWERS = Path(__file__).resolve().parents[1] / "eval" / "answers.jsonl"
+HELD_OUT = ANSWERS.with_name("answers_held_out.jsonl")
 
 REFUSAL = re.compile(
-    r"(sources? (do|does) not (cover|contain|say|mention|answer|name|give|include|state)|not (covered|mentioned|addressed) (in|by) the sources"
+    r"(sources?( \w+)? (do|does)(n't| not)( \w+)? (cover|contain|say|mention|answer|name|give|include|state)|not (covered|mentioned|addressed) (in|by) the sources"
     r"|no (information|source)s? (on|about|for)|(cannot|can't|could not|couldn't) (find|answer)"
-    r"|outside (the )?(scope|knowledge base)|bronnen (behandelen|bevatten|noemen) (dit|dat|dit onderwerp)? ?niet"
+    r"|outside (the )?(scope|knowledge base)|bronnen (behandelen|bevatten|noemen|geven|vermelden|dekken|beantwoorden)\b[^.]{0,80}\b(niet|geen)\b"
     r"|staat niet in de bronnen|kan (dit|dat) niet (beantwoorden|vinden))",
     re.IGNORECASE,
 )

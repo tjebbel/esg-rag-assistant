@@ -86,6 +86,22 @@ How to read this:
 * **Four of these answers were right by the notes and wrong by the law.** On 29 December the notes were compared with the text of Regulation (EU) 2026/1560, and some still followed the 2025 recommendation it replaced: GHG intensity in B3, the turnover rate in B8 from 50 employees, training hours by gender. The assistant quoted those notes faithfully, the judge confirmed the citations and the key facts matched, because question, answer and check all came from the same notes. No score in this table can show such a mistake; only a comparison with the primary source can. The notes and questions are corrected, [`vs-changes-since-vsme.md`](data/corpus/vs-changes-since-vsme.md) lists the differences, and a test keeps the old rules out. The answers have not been measured again yet.
 * **Fourteen questions is a smoke test**, not a benchmark. The set has since grown to 33 (25 answerable, 8 not), so the next run will not be directly comparable. The whole run cost about $0.51 at $2 and $10 per million tokens.
 
+### The same questions with a free local model
+
+Run on 29 December 2026 with the open model `qwen2.5:7b` through Ollama on a GitHub machine, on the corrected notes and all 33 questions ([`eval/answer_results_local.md`](eval/answer_results_local.md), [workflow](.github/workflows/local-model.yml)):
+
+| Metric | qwen2.5:7b |
+|---|---|
+| Fully correct answers (all key facts, no refusal) | 88% (22 of 25) |
+| Says "not in the sources" when it is not | 25% (2 of 8) |
+| Sentences supported by their citations | 64% |
+| Answers revised after the citation check | 61% |
+| Median seconds per question, on a CPU | 107 |
+
+* **It finds the facts and does not know when to stop.** With the right passages in front of it, a 7B model states the key facts in 22 of 25 answers. But for six of the eight questions the notes do not cover, such as a bank's interest rate or Heineken's emissions, it answered anyway. Refusing is the part of this assistant that needs a strong model.
+* **The 64% is the small model judging itself.** The same model wrote the answers and checked the citations, so that row says less than the others; the key-fact and refusal rows are plain text matches and do not depend on a judge.
+* These are different questions and notes than the table above, so the two runs cannot be compared row by row. The frontier model has not been run on the corrected set yet.
+
 ### Contextual retrieval, opt-in and measured
 
 Anthropic's contextual retrieval prepends an LLM-written sentence that situates each chunk in its document before indexing; in Anthropic's tests it cut failed retrievals by 35%, by 49% together with contextual BM25, and by 67% with a re-ranker. Independent evaluations report smaller gains, so here it is a switch, not a default:
